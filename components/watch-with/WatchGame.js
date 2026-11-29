@@ -662,20 +662,20 @@ export default function WatchGame({
         onClick={toggleSound}
         aria-pressed={soundOn}
         aria-label={soundOn ? "Sound on" : "Sound off"}
-        className="absolute right-3 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#0A111F] bg-[#F2EDE4] text-[#0A111F]"
+        className="absolute right-3 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#3b5bb0] bg-[#F2EDE4] text-[#0A111F]"
       >
         <SpeakerIcon on={soundOn} />
       </button>
 
       <header className="flex flex-col gap-2 pr-12">
         <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: accent }}>{clubName}</p>
-        <h1 className="text-3xl font-semibold leading-tight text-[#0A111F]">{headline}</h1>
-        <p className="text-base leading-snug text-[#0A111F]">{subline}</p>
+        <h1 className="text-3xl font-semibold leading-tight text-[#F2EDE4]">{headline}</h1>
+        <p className="text-base leading-snug text-[#F2EDE4]">{subline}</p>
       </header>
 
       {askingSide ? (
         <section className="mt-8 flex flex-col gap-3">
-          <h2 className="text-2xl font-semibold text-[#0A111F]">Which side are you on?</h2>
+          <h2 className="text-2xl font-semibold text-[#F2EDE4]">Which side are you on?</h2>
           <button type="button" onClick={() => pickSide("fan")} className={sideButton}>I support {shortName}</button>
           <button type="button" onClick={() => pickSide("neutral")} className={sideButton}>Neutral</button>
           <button type="button" onClick={() => pickSide("rival")} className={sideButton}>I support a rival</button>
@@ -684,7 +684,7 @@ export default function WatchGame({
 
       {run && !showingResult && !askingSide && !finding ? (
         <div className="mt-5">
-          <p className="mb-2 text-sm font-medium text-[#0A111F]" aria-live="polite">Pick {run.pick} of {run.totalPicks}</p>
+          <p className="mb-2 text-sm font-medium text-[#F2EDE4]" aria-live="polite">Pick {run.pick} of {run.totalPicks}</p>
           <div className="flex gap-1.5" aria-hidden="true">
             {Array.from({ length: run.totalPicks }, (_, index) => {
               const filled = index < run.pick - 1;
@@ -693,7 +693,7 @@ export default function WatchGame({
                 <span
                   key={index}
                   className={`h-2.5 flex-1 rounded-full ${current && motionOk ? "ww-pip" : ""}`}
-                  style={{ background: filled || current ? accent : "rgba(10,17,31,0.15)", opacity: current && !filled ? 0.55 : 1 }}
+                  style={{ background: filled || current ? accent : "rgba(242,237,228,0.15)", opacity: current && !filled ? 0.55 : 1 }}
                 />
               );
             })}
@@ -702,11 +702,11 @@ export default function WatchGame({
       ) : null}
 
       {ribbon ? (
-        <p className="mt-3 rounded-[14px] bg-[#0A111F] px-3 py-2 text-center text-sm font-semibold text-[#F2EDE4]" aria-live="polite">{ribbon}</p>
+        <p className="mt-3 rounded-[14px] bg-[#0d1a3a] px-3 py-2 text-center text-sm font-semibold text-[#F2EDE4]" aria-live="polite">{ribbon}</p>
       ) : null}
 
       {reconnecting ? (
-        <p className="mt-2 text-center text-sm font-medium text-[#0A111F]" role="status">Reconnecting</p>
+        <p className="mt-2 text-center text-sm font-medium text-[#F2EDE4]" role="status">Reconnecting</p>
       ) : null}
 
       {finding ? (
@@ -731,10 +731,10 @@ export default function WatchGame({
             </div>
           </article>
           {run.social?.mode === "proof" ? (
-            <p className="text-sm font-medium text-[#0A111F]">{run.social.pct}% of {fanLabel} also picked {run.champion.name}</p>
+            <p className="text-sm font-medium text-[#F2EDE4]">{run.social.pct}% of {fanLabel} also picked {run.champion.name}</p>
           ) : null}
           {run.social?.mode === "early" ? (
-            <p className="text-sm font-medium text-[#0A111F]">You are one of the first {fanLabel} to play.</p>
+            <p className="text-sm font-medium text-[#F2EDE4]">You are one of the first {fanLabel} to play.</p>
           ) : null}
           <button type="button" onClick={share} className={primaryClass}>Share my companion</button>
           <SaveResult club={club} runId={run.runId} accountEmail={accountEmail} preview={preview} />
@@ -743,7 +743,7 @@ export default function WatchGame({
           <Link href={rankingHref} className={ghostClass}>See the ranking</Link>
           <button type="button" onClick={begin} className={linkClass}>Play again</button>
           <button type="button" onClick={challenge} className={linkClass}>Challenge a mate</button>
-          <p className="text-sm text-[#0A111F]">
+          <p className="text-sm text-[#F2EDE4]">
             {sideLabel(side || readSide(club), shortName)}{" "}
             <button type="button" onClick={() => setAskingSide(true)} className="font-semibold underline-offset-4 hover:underline">Change</button>
           </p>
@@ -811,7 +811,7 @@ export default function WatchGame({
 
       {busy && !left && !showingResult && !capped && !finding ? <p className="mt-8 text-sm">Shuffling the deck.</p> : null}
 
-      <footer className="mt-8 pb-4 text-center text-sm text-[#0A111F]">
+      <footer className="mt-8 pb-4 text-center text-sm text-[#F2EDE4]">
         <p>Football is nothing without the fans.</p>
         <Link href={SITE_URL} className="mt-2 inline-block underline-offset-4 hover:underline">The Reflective Football</Link>
       </footer>
@@ -838,7 +838,8 @@ function Card({ card, side, accent, favored, dimmed, phase, entering, incumbent,
       className={`relative z-10 flex h-full min-h-[52dvh] flex-col justify-end overflow-hidden rounded-[14px] border-2 ${animation}`}
       style={{
         background: "#0A111F",
-        borderColor: favored || winning ? accent : "#0A111F",
+        borderColor: favored || winning ? accent : "#3b5bb0",
+        boxShadow: favored || winning ? `0 0 26px ${accent}88, 0 10px 0 #03050a` : "0 0 24px rgba(60,110,255,0.25), 0 10px 0 #03050a",
         color: "#F2EDE4",
         opacity: dimmed ? 0.7 : 1,
         transform: favored && !winning ? "scale(1.03)" : undefined,
@@ -959,19 +960,19 @@ const motionCss = `
 `;
 
 const primaryClass =
-  "min-h-14 rounded-[14px] bg-[#D8232A] px-4 text-lg font-semibold text-[#F2EDE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A111F]";
+  "min-h-14 rounded-[14px] bg-[#D8232A] px-4 text-lg font-semibold text-[#F2EDE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2EDE4]";
 
 const ghostClass =
-  "inline-flex min-h-12 items-center justify-center rounded-[14px] border-2 border-[#0A111F] px-4 text-base font-semibold text-[#0A111F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A]";
+  "inline-flex min-h-12 items-center justify-center rounded-[14px] border-2 border-[#3b5bb0] px-4 text-base font-semibold text-[#F2EDE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A]";
 
 const linkClass =
-  "min-h-12 text-center text-sm font-semibold text-[#0A111F] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A]";
+  "min-h-12 text-center text-sm font-semibold text-[#F2EDE4] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A]";
 
 const leftButton =
-  "min-h-14 rounded-[14px] border-2 border-[#0A111F] bg-[#0A111F] px-2 text-sm font-semibold text-[#F2EDE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A] disabled:opacity-60";
+  "min-h-14 rounded-[14px] border-2 border-[#3b5bb0] bg-[#0d1a3a] px-2 text-sm font-semibold text-[#F2EDE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A] disabled:opacity-60";
 
 const rightButton =
-  "min-h-14 rounded-[14px] border-2 px-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A111F] disabled:opacity-60";
+  "min-h-14 rounded-[14px] border-2 px-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2EDE4] disabled:opacity-60";
 
 const sideButton =
-  "min-h-14 w-full rounded-[14px] border-2 border-[#0A111F] px-4 text-left text-base font-semibold text-[#0A111F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A]";
+  "min-h-14 w-full rounded-[14px] border-2 border-[#3b5bb0] px-4 text-left text-base font-semibold text-[#F2EDE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A]";

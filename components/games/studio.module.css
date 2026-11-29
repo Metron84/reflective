@@ -26,3 +26,9 @@
   box-shadow: inset 0 100px 100px #03050a;
   pointer-events: none;
 }
+/* Inputs and selects inside studio games */
+.studio input:not([type="checkbox"]):not([type="radio"]),
+.studio select {
+  background: #050913;
+  color: #f2ede4;
+}

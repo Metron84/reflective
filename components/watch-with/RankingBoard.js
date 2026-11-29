@@ -74,9 +74,9 @@ export default function RankingBoard({
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:py-10" style={font}>
       <header className="flex flex-col gap-2">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D8232A]">{clubName}</p>
-        <h1 className="text-3xl font-semibold leading-tight text-[#0A111F] sm:text-4xl">{headline}</h1>
-        <p className="text-[#0A111F]">{verifiedFans} verified {verifiedFans === 1 ? "fan" : "fans"}. {runs?.all ?? 0} completed {runs?.all === 1 ? "run" : "runs"}.</p>
-        <p className="text-sm text-[#0A111F]">{completed} in this view.</p>
+        <h1 className="text-3xl font-semibold leading-tight text-[#F2EDE4] sm:text-4xl">{headline}</h1>
+        <p className="text-[#F2EDE4]">{verifiedFans} verified {verifiedFans === 1 ? "fan" : "fans"}. {runs?.all ?? 0} completed {runs?.all === 1 ? "run" : "runs"}.</p>
+        <p className="text-sm text-[#F2EDE4]">{completed} in this view.</p>
       </header>
 
       <div className="flex flex-wrap gap-2">
@@ -99,7 +99,7 @@ export default function RankingBoard({
         {visible.map((row) => {
           const rate = row.votes ? Math.round((row.wins / row.votes) * 100) : 0;
           return (
-            <li key={row.id} className="rounded-[14px] border-2 border-[#0A111F] bg-[#0A111F] p-4 text-[#F2EDE4]">
+            <li key={row.id} className="rounded-[14px] border-2 border-[#3b5bb0] bg-[#0d1a3a] p-4 text-[#F2EDE4]">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-sm text-[#D8232A]">{row.rank ? `#${row.rank}` : "Still counting"}</p>
                 <p className="text-xs uppercase tracking-[0.14em]">{categoryLabel(row.category)}</p>
@@ -142,7 +142,7 @@ function categoryLabel(category) {
 }
 
 const tabOff =
-  "min-h-11 rounded-full border-2 border-[#0A111F] px-4 text-sm font-semibold text-[#0A111F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A]";
+  "min-h-11 rounded-full border-2 border-[#3b5bb0] px-4 text-sm font-semibold text-[#F2EDE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8232A]";
 
 const tabOn =
-  "min-h-11 rounded-full border-2 border-[#D8232A] bg-[#D8232A] px-4 text-sm font-semibold text-[#F2EDE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A111F]";
+  "min-h-11 rounded-full border-2 border-[#D8232A] bg-[#D8232A] px-4 text-sm font-semibold text-[#F2EDE4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2EDE4]";
