@@ -980,3 +980,113 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ===== Game Show Studio (Nov 2026): same family as The Guesser ===== */
+.page {
+  --glow: #7fa2ff;
+  --rim: #3b5bb0;
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  background-color: #070c18;
+  background-image:
+    radial-gradient(ellipse 30% 60% at 18% 0%, rgba(127, 162, 255, 0.18), transparent 70%),
+    radial-gradient(ellipse 30% 60% at 82% 0%, rgba(127, 162, 255, 0.18), transparent 70%),
+    radial-gradient(ellipse 120% 70% at 50% -10%, #22345f 0%, #0a111f 55%, #03050a 100%);
+}
+/* Studio floor: pitch lines in perspective */
+.page::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -30%;
+  right: -30%;
+  bottom: -110px;
+  height: 360px;
+  transform: perspective(460px) rotateX(64deg);
+  background:
+    radial-gradient(circle at 50% 30%, transparent 110px, rgba(242, 237, 228, 0.22) 111px 114px, transparent 115px),
+    linear-gradient(90deg, transparent calc(50% - 1.5px), rgba(242, 237, 228, 0.22) 0 calc(50% + 1.5px), transparent 0),
+    repeating-linear-gradient(90deg, #0f1830 0 64px, #0c1427 64px 128px);
+  box-shadow: inset 0 100px 100px #03050a;
+  pointer-events: none;
+}
+
+.arena > .headline { text-shadow: 0 0 22px rgba(127, 162, 255, 0.55); }
+
+/* The wheel sits on the studio floor: tilted toward the camera with a gold edge */
+.wheel {
+  transform: perspective(1100px) rotateX(18deg);
+  transform-origin: 50% 60%;
+  filter: drop-shadow(0 34px 28px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 40px rgba(60, 110, 255, 0.25));
+}
+.wheel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 3.5%;
+  right: 3.5%;
+  top: 6%;
+  bottom: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, #8a6d2a, #3d300f 70%);
+}
+.stud { opacity: 0.5; filter: drop-shadow(0 0 3px rgba(245, 196, 81, 0.9)); }
+.pointer {
+  border-top-color: #fff;
+  filter: drop-shadow(0 0 10px rgba(127, 162, 255, 0.9)) drop-shadow(0 3px 0 #0a111f);
+}
+
+/* Buttons: the studio's 3D red */
+.primary {
+  background: linear-gradient(180deg, #ef3d43, #a3141a);
+  box-shadow: 0 6px 0 #5a070b, 0 14px 28px rgba(216, 35, 42, 0.35);
+}
+.primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 3px 0 #5a070b; }
+.hubSpin {
+  background: radial-gradient(circle at 50% 30%, #ff8086, #d8232a 55%, #7a0a10);
+  box-shadow: 0 6px 0 #4a060a, 0 0 34px rgba(255, 60, 70, 0.6);
+}
+.secondary { border-color: rgba(127, 162, 255, 0.45); }
+
+/* Leaderboard and stat panels become lit screens */
+.panel, .board {
+  border: 2px solid var(--rim);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(13, 26, 58, 0.92), rgba(8, 17, 38, 0.92));
+  box-shadow: 0 0 30px rgba(60, 110, 255, 0.25), inset 0 0 24px rgba(60, 110, 255, 0.14);
+}
+.panelValue { text-shadow: 0 0 12px rgba(127, 162, 255, 0.7); }
+
+/* The question sheet is the studio screen */
+.overlay {
+  background:
+    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(34, 52, 95, 0.92), rgba(5, 9, 19, 0.94) 70%);
+}
+.overlayPanel {
+  border: 2px solid #3b5bb0;
+  border-radius: 18px;
+  padding: 1rem;
+  background:
+    repeating-linear-gradient(0deg, rgba(127, 162, 255, 0.035) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #0d1a3a, #081126);
+  box-shadow: 0 0 40px rgba(60, 110, 255, 0.3), inset 0 0 30px rgba(60, 110, 255, 0.16);
+  flex: 0 0 auto;
+}
+.clue { color: #fff; text-shadow: 0 0 14px rgba(127, 162, 255, 0.7); }
+.timer {
+  min-width: 3.2rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(180deg, #ff4c52, #b0121a);
+  box-shadow: 0 0 20px rgba(255, 70, 76, 0.7);
+}
+.timerUrgent { animation: timer-blink 0.5s steps(2) infinite; }
+@keyframes timer-blink { 50% { box-shadow: 0 0 6px rgba(255, 70, 76, 0.4); } }
+.field { border-color: rgba(127, 162, 255, 0.45) !important; background: #050913 !important; color: #fff; -webkit-text-fill-color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .timerUrgent { animation: none; }
+}
