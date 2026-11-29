@@ -8,10 +8,10 @@ export default function ClubPicker({ clubs, pathsFor }) {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:py-12" style={font}>
       <style>{pickerCss}</style>
       <header className="flex max-w-xl flex-col gap-3">
-        <h1 className="text-4xl font-semibold leading-tight text-[#0A111F] sm:text-5xl">
+        <h1 className="text-4xl font-semibold leading-tight text-[#F2EDE4] sm:text-5xl">
           Who would you rather watch the match with?
         </h1>
-        <p className="text-lg leading-snug text-[#0A111F]">
+        <p className="text-lg leading-snug text-[#F2EDE4]">
           Dream matchday. Any era. You choose who sits next to you.
         </p>
       </header>
@@ -63,7 +63,7 @@ export default function ClubPicker({ clubs, pathsFor }) {
         })}
       </ul>
 
-      <footer className="text-center text-sm text-[#0A111F]">
+      <footer className="text-center text-sm text-[#F2EDE4]">
         <p>Football is nothing without the fans.</p>
         <Link href={SITE_URL} className="mt-2 inline-block underline-offset-4 hover:underline">The Reflective Football</Link>
       </footer>
