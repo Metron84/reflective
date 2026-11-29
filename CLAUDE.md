@@ -25,6 +25,7 @@ thereflectivefootball.com — the website of The Reflective Football (TRF), a fa
 - Accessibility: navy on cream passes contrast easily; never place red text on navy or cream body text below AA contrast.
 - Type: Archivo Black (display/headlines), Archivo and Montserrat (UI/body).
 - Logo: circular crest, navy/red/cream. Assets in /public/brand/: trf-crest-transparent.png (1072px, master, works on light and dark), trf-icon-512/192/180/32.png, favicon.ico. A true vector SVG does not exist yet; the PNG master is sufficient for v1.
+- App icon (Nov 2026): the "reflection" icon replaces the crest for app/favicon icons (navy night scene, ball over a red horizon reflected in water, TRF wordmark on top). Vector master: public/brand/trf-icon.svg. The trf-icon-*, trf-maskable-* and favicon files are rendered from it; the crest stays the on-site logo.
 - The design must feel like TRF films: dark, cinematic, footage-led, editorial. Never template-like. Consult the frontend-design skill.
 - Tagline: "Football is nothing without the fans."
 - Official channels: YouTube https://www.youtube.com/@TheReflectiveFootball (full episodes, interviews, Shorts), Instagram @thereflectivefootball.
