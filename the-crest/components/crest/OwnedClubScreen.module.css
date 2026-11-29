@@ -119,3 +119,15 @@
   align-self: flex-start;
   flex-shrink: 0;
 }
+
+/* Studio redesign */
+.q { font-family: "Archivo Black", var(--font-archivo), Archivo, sans-serif; text-shadow: 0 0 18px rgba(127, 162, 255, 0.45); }
+.noClub, .clubBtn {
+  border: 2px solid rgba(59, 91, 176, 0.9) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, rgba(13, 26, 58, 0.95), rgba(8, 17, 38, 0.95)) !important;
+  box-shadow: 0 4px 0 #03050a, inset 0 0 18px rgba(60, 110, 255, 0.12);
+  color: #f2ede4 !important;
+}
+.leagueBtn { border-bottom-color: rgba(127, 162, 255, 0.25) !important; }
+.leagueOpen { color: #7fa2ff; }

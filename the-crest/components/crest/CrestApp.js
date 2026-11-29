@@ -106,7 +106,8 @@ export default function CrestApp({ clubs }) {
   const showJourney =
     state.step === "scope" || state.step === "owned" || state.step === "quiz";
   const showResultScreen = Boolean(showResult && finalResult);
-  const showStarfield = !showResultScreen;
+  // Studio redesign (Nov 2026): the studio stage replaces the starfield.
+  const showStarfield = false;
 
   return (
     <>

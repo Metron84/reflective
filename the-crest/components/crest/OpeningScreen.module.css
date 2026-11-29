@@ -81,3 +81,65 @@
     transform: translateY(-2vh);
   }
 }
+
+/* Studio redesign: a 3D crest coin turning under the lights */
+.coin {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 18px;
+  transform-style: preserve-3d;
+  animation: coin-turn 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  filter: drop-shadow(0 24px 24px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 30px rgba(127, 162, 255, 0.35));
+}
+.coinFace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  background: radial-gradient(circle at 35% 30%, #fff6d8, #f5c451 38%, #9c7420 75%, #5a4211);
+  box-shadow: inset 0 0 0 8px rgba(90, 66, 17, 0.55), inset 0 0 0 11px #f5c451;
+}
+.coinBack { transform: rotateY(180deg); }
+.coinShield {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 84px;
+  background: linear-gradient(90deg, #0a111f 50%, #d8232a 50%);
+  clip-path: path("M35 0 L70 10 L70 44 C70 66 52 78 35 84 C18 78 0 66 0 44 L0 10 Z");
+  box-shadow: inset 0 0 0 3px #f2ede4;
+}
+.coinFc {
+  font-family: "Archivo Black", var(--font-archivo), Archivo, sans-serif;
+  font-size: 22px;
+  color: #f2ede4;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+}
+@keyframes coin-turn {
+  0%, 15% { transform: rotateY(0deg); }
+  50%, 65% { transform: rotateY(180deg); }
+  100% { transform: rotateY(360deg); }
+}
+.mark {
+  font-family: "Archivo Black", var(--font-archivo), Archivo, sans-serif;
+  font-size: clamp(40px, 11vw, 56px);
+  text-shadow: 0 0 24px rgba(127, 162, 255, 0.5);
+}
+.line { font-family: var(--font-ui); }
+.start {
+  min-width: 200px;
+  margin-top: 24px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-family: "Archivo Black", var(--font-archivo), Archivo, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ef3d43, #a3141a);
+  box-shadow: 0 6px 0 #5a070b, 0 14px 28px rgba(216, 35, 42, 0.35);
+}
+.start:active { transform: translateY(3px); box-shadow: 0 3px 0 #5a070b; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .coin { animation: none; } }
