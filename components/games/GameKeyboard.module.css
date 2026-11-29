@@ -1,0 +1,15 @@
+.keys { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.off { opacity: 0.45; pointer-events: none; }
+.row { display: flex; gap: 5px; justify-content: center; }
+.key {
+  flex: 1 1 0; max-width: 46px; min-height: 46px; padding: 0; border: 0; border-radius: 8px;
+  background: rgba(242, 237, 228, 0.12); color: #f2ede4;
+  font-family: Archivo, system-ui, sans-serif; font-size: 18px; font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+}
+.key:active { background: rgba(242, 237, 228, 0.28); transform: translateY(1px); }
+.wide { max-width: 70px; flex-basis: 60px; font-size: 20px; }
+.space { max-width: none; flex: 4 1 0; font-size: 13px; font-weight: 600; color: rgba(242, 237, 228, 0.6); text-transform: uppercase; letter-spacing: 0.12em; }
+.enter { max-width: none; flex: 2 1 0; background: #d8232a; color: #f2ede4; font-size: 14px; text-transform: uppercase; letter-spacing: 0.12em; }
+.enter:disabled { opacity: 0.4; }
+@media (min-width: 700px) { .key { max-width: 62px; min-height: 54px; font-size: 21px; } }

@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import fb from "./feedback.module.css";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import styles from "./play.module.css";
+import GameKeyboard, { applyKey, touchInputProps, useTouchKeyboard } from "@/components/games/GameKeyboard";
 
 function speechCtor() {
   if (typeof window === "undefined") return null;
@@ -101,6 +102,7 @@ export default function QuestionModal({
   onContinue,
 }) {
   const [text, setText] = useState("");
+  const touch = useTouchKeyboard();
   const [trap, setTrap] = useState("");
   const [left, setLeft] = useState(question.answerSeconds);
   const [listening, setListening] = useState(false);
@@ -266,6 +268,7 @@ export default function QuestionModal({
                 maxLength={200}
                 placeholder="Type your answer"
                 className={styles.field}
+                {...touchInputProps(touch)}
               />
               <button type="submit" disabled={busy || !text.trim()} className={styles.primary}>
                 Lock In
@@ -284,6 +287,14 @@ export default function QuestionModal({
                 {skipsLeft < 1 ? "No skips left" : `Skip (${skipsLeft} left)`}
               </button>
             </div>
+            {touch ? (
+              <GameKeyboard
+                onKey={(k) => setText((t) => applyKey(t, k, 200))}
+                onEnter={send}
+                enterLabel="Lock In"
+                canEnter={!busy && !!text.trim()}
+              />
+            ) : null}
             <input
               name="website"
               value={trap}

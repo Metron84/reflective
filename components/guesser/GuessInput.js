@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useImperativeHandle, forwardRef } from "react";
 import { filterSuggestionList } from "@/lib/guesser/matching";
+import GameKeyboard, { applyKey, touchInputProps, useTouchKeyboard } from "@/components/games/GameKeyboard";
 
 const GuessInput = forwardRef(function GuessInput(
   { suggestions, disabled, pending, onSubmit },
@@ -13,6 +14,7 @@ const GuessInput = forwardRef(function GuessInput(
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
   const [disambiguation, setDisambiguation] = useState(null);
+  const touch = useTouchKeyboard();
 
   const filtered = value.trim()
     ? filterSuggestionList(suggestions, value, 8)
@@ -58,6 +60,12 @@ const GuessInput = forwardRef(function GuessInput(
     onSubmit({ guess: value.trim(), personId: null });
   }
 
+  function onKey(k) {
+    setValue((v) => applyKey(v, k));
+    setOpen(true);
+    setDisambiguation(null);
+  }
+
   function onInputKeyDown(e) {
     if (e.key === "ArrowDown" && filtered.length) {
       e.preventDefault();
@@ -88,13 +96,14 @@ const GuessInput = forwardRef(function GuessInput(
             onKeyDown={onInputKeyDown}
             placeholder="Type a player name"
             autoComplete="off"
+            {...touchInputProps(touch)}
             aria-autocomplete="list"
             aria-controls={open ? listId : undefined}
             aria-expanded={open || !!disambiguation}
             disabled={disabled || pending}
             className="w-full rounded border border-paper/25 bg-navy-deep px-4 py-3 text-paper placeholder:text-paper/40 focus:border-paper/60 focus:outline-none disabled:opacity-50"
           />
-          {open && filtered.length && !disambiguation ? (
+          {!touch && open && filtered.length && !disambiguation ? (
             <ul
               id={listId}
               role="listbox"
@@ -130,6 +139,34 @@ const GuessInput = forwardRef(function GuessInput(
           {pending ? "Checking" : "Guess"}
         </button>
       </form>
+
+      {touch && filtered.length && !disambiguation ? (
+        <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="listbox" aria-label="Suggestions">
+          {filtered.slice(0, 5).map((s) => (
+            <button
+              key={s.personId}
+              type="button"
+              role="option"
+              aria-selected={false}
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => pick(s)}
+              className="shrink-0 rounded-full border border-paper/25 px-3 py-2 text-left text-sm font-medium text-paper"
+            >
+              {s.name}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {touch ? (
+        <GameKeyboard
+          onKey={onKey}
+          onEnter={() => handleSubmit({ preventDefault() {} })}
+          enterLabel={pending ? "Checking" : "Guess"}
+          canEnter={!!value.trim() && !pending}
+          disabled={disabled}
+        />
+      ) : null}
 
       {disambiguation?.length ? (
         <div

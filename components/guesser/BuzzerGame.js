@@ -8,6 +8,7 @@ import { nextSyncDelay, unlockSeconds } from "@/lib/guesser/buzzer/client-clock"
 import { filterNames } from "@/lib/guesser/buzzer/names";
 import { armSound, getMuted, playSound, setMuted, subscribeMuted } from "@/lib/play/sound";
 import styles from "./BuzzerGame.module.css";
+import GameKeyboard, { applyKey, touchInputProps, useTouchKeyboard } from "@/components/games/GameKeyboard";
 
 const API = "/api/guesser/board";
 const CLUE_LABELS = ["The Opening", "Identity", "Career", "The Moment"];
@@ -67,6 +68,7 @@ export default function BuzzerGame({ names, signedIn: signedInProp }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
+  const touch = useTouchKeyboard();
   const [options, setOptions] = useState(null);
   const [freezing, setFreezing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -439,6 +441,7 @@ export default function BuzzerGame({ names, signedIn: signedInProp }) {
             spellCheck={false}
             aria-label="Tap to answer, then type the player's name"
             enterKeyHint="go"
+            {...touchInputProps(touch)}
           />
           <button type="submit" className={styles.go} disabled={busy || !cur.frozen || !query.trim()}>
             Answer
@@ -455,6 +458,14 @@ export default function BuzzerGame({ names, signedIn: signedInProp }) {
               </li>
             ))}
           </ul>
+        ) : null}
+        {touch && cur.frozen ? (
+          <GameKeyboard
+            onKey={(k) => setQuery((q) => applyKey(q, k))}
+            onEnter={() => { if (query.trim()) submit({ text: query }); }}
+            enterLabel="Answer"
+            canEnter={!busy && !!query.trim()}
+          />
         ) : null}
       </form>
 
