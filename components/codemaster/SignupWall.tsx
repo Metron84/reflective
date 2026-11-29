@@ -4,8 +4,8 @@ import { FREE_PLAYS, totalScore, type Progress } from '@/lib/codemaster/progress
 import { rankFor, type Rank } from '@/lib/codemaster/engine';
 import { solvedCount } from '@/lib/codemaster/progress';
 
-const NAVY = '#0A111F';
-const CREAM = '#F2EDE4';
+const NAVY = '#F2EDE4'; // studio: ink and lit tiles
+const CREAM = '#0A111F'; // studio: page and on-light ink
 const RED = '#D8232A';
 
 interface Props {
@@ -34,7 +34,7 @@ export default function SignupWall({
         type="button"
         onClick={onBack}
         className="font-[Archivo,system-ui,sans-serif] text-[13px] uppercase tracking-[0.12em]"
-        style={{ color: 'rgba(10,17,31,0.6)' }}
+        style={{ color: 'rgba(242,237,228,0.6)' }}
       >
         ← Back
       </button>
@@ -53,7 +53,7 @@ export default function SignupWall({
       </h2>
       <p
         className="mt-4 max-w-prose font-[Archivo,system-ui,sans-serif] text-[16px] leading-relaxed"
-        style={{ color: 'rgba(10,17,31,0.75)' }}
+        style={{ color: 'rgba(242,237,228,0.75)' }}
       >
         There are {totalPuzzles} codes in the journey and you have {done}. An account
         saves your rank, carries your progress between your phone and your laptop, and
@@ -91,7 +91,7 @@ export default function SignupWall({
 
       <p
         className="mt-5 font-[Archivo,system-ui,sans-serif] text-[13px]"
-        style={{ color: 'rgba(10,17,31,0.55)' }}
+        style={{ color: 'rgba(242,237,228,0.55)' }}
       >
         Your first {FREE_PLAYS} codes come with you when you sign in.
       </p>

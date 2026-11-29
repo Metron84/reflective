@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import studio from '@/components/games/studio.module.css';
 import JourneyMap, { ChapterView } from './JourneyMap';
 import PlayView from './PlayView';
 import SignupWall from './SignupWall';
@@ -14,8 +15,8 @@ import {
   type Progress,
 } from '@/lib/codemaster/progress';
 
-const CREAM = '#F2EDE4';
-const NAVY = '#0A111F';
+const CREAM = '#0A111F'; // studio: page and on-light ink
+const NAVY = '#F2EDE4'; // studio: ink and lit tiles
 const AUTH_HREF = '/signin?next=/codemaster';
 
 type View =
@@ -140,7 +141,7 @@ export default function CodemasterApp({
 
   if (error) {
     return (
-      <main className="min-h-screen px-4 py-20" style={{ background: CREAM }}>
+      <main className={`min-h-screen px-4 py-20 ${studio.studio}`}>
         <p
           className="mx-auto max-w-md font-[Archivo,system-ui,sans-serif] text-[16px]"
           style={{ color: NAVY }}
@@ -153,10 +154,10 @@ export default function CodemasterApp({
 
   if (!data) {
     return (
-      <main className="min-h-screen px-4 py-20" style={{ background: CREAM }}>
+      <main className={`min-h-screen px-4 py-20 ${studio.studio}`}>
         <p
           className="mx-auto max-w-md font-[Archivo,system-ui,sans-serif] text-[16px]"
-          style={{ color: 'rgba(10,17,31,0.6)' }}
+          style={{ color: 'rgba(242,237,228,0.6)' }}
         >
           Loading the codes.
         </p>
@@ -165,7 +166,7 @@ export default function CodemasterApp({
   }
 
   return (
-    <main className="min-h-screen" style={{ background: CREAM }}>
+    <main className={`min-h-screen ${studio.studio}`}>
       {view.name === 'journey' ? (
         <>
           <JourneyMap
@@ -181,7 +182,7 @@ export default function CodemasterApp({
               type="button"
               onClick={handleReset}
               className="font-[Archivo,system-ui,sans-serif] text-[12px] uppercase tracking-[0.12em] underline"
-              style={{ color: 'rgba(10,17,31,0.45)' }}
+              style={{ color: 'rgba(242,237,228,0.45)' }}
             >
               Start the journey again
             </button>
