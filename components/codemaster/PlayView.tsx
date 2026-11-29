@@ -10,7 +10,7 @@ import {
   type Puzzle,
 } from '@/lib/codemaster/engine';
 
-const NAVY = '#0A111F';
+const NAVY = '#F2EDE4'; // studio: ink and lit tiles
 const RED = '#D8232A';
 
 interface Props {
@@ -93,13 +93,13 @@ export default function PlayView({
           type="button"
           onClick={onBack}
           className="font-[Archivo,system-ui,sans-serif] text-[13px] uppercase tracking-[0.12em]"
-          style={{ color: 'rgba(10,17,31,0.6)' }}
+          style={{ color: 'rgba(242,237,228,0.6)' }}
         >
           ← {chapter.title}
         </button>
         <span
           className="font-[Archivo,system-ui,sans-serif] text-[13px] tabular-nums"
-          style={{ color: 'rgba(10,17,31,0.6)' }}
+          style={{ color: 'rgba(242,237,228,0.6)' }}
         >
           {indexInChapter + 1} / {chapterSize}
         </span>
@@ -108,7 +108,7 @@ export default function PlayView({
       {alreadySolved && phase === 'grid' ? (
         <p
           className="mb-4 font-[Archivo,system-ui,sans-serif] text-[13px]"
-          style={{ color: 'rgba(10,17,31,0.55)' }}
+          style={{ color: 'rgba(242,237,228,0.55)' }}
         >
           You have solved this one before. Solve it cleaner to raise your score.
         </p>
@@ -123,7 +123,7 @@ export default function PlayView({
         </p>
         <p
           className="mt-1 font-[Archivo,system-ui,sans-serif] text-[13px] tabular-nums"
-          style={{ color: 'rgba(10,17,31,0.55)' }}
+          style={{ color: 'rgba(242,237,228,0.55)' }}
         >
           {wordCount(puzzle.text)} {wordCount(puzzle.text) === 1 ? 'word' : 'words'},{' '}
           {puzzle.letters} letters. Every row reads left to right.
@@ -133,7 +133,7 @@ export default function PlayView({
       <PuzzleBoard puzzle={puzzle} onSolved={handleSolved} />
 
       {phase === 'attribution' && questions[step] ? (
-        <div className="mt-10 border-t pt-6" style={{ borderColor: 'rgba(10,17,31,0.2)' }}>
+        <div className="mt-10 border-t pt-6" style={{ borderColor: 'rgba(242,237,228,0.2)' }}>
           <p
             className="font-display text-[26px] leading-tight"
             style={{ color: NAVY }}
@@ -152,9 +152,9 @@ export default function PlayView({
                   onClick={() => answer(option)}
                   className="rounded-[3px] border px-4 py-3 text-left font-[Archivo,system-ui,sans-serif] text-[15px] transition-colors motion-safe:duration-150"
                   style={{
-                    borderColor: show && isAnswer ? NAVY : isPicked ? RED : 'rgba(10,17,31,0.28)',
+                    borderColor: show && isAnswer ? NAVY : isPicked ? RED : 'rgba(242,237,228,0.28)',
                     background: show && isAnswer ? NAVY : 'transparent',
-                    color: show && isAnswer ? '#F2EDE4' : NAVY,
+                    color: show && isAnswer ? '#0A111F' : NAVY,
                   }}
                 >
                   {option}
@@ -166,7 +166,7 @@ export default function PlayView({
       ) : null}
 
       {phase === 'reveal' ? (
-        <div className="mt-10 border-t pt-6" style={{ borderColor: 'rgba(10,17,31,0.2)' }}>
+        <div className="mt-10 border-t pt-6" style={{ borderColor: 'rgba(242,237,228,0.2)' }}>
           <p
             className="font-display text-[clamp(22px,5vw,34px)] leading-[1.15]"
             style={{ color: NAVY }}
@@ -184,7 +184,7 @@ export default function PlayView({
           {puzzle.reveal ? (
             <p
               className="mt-3 max-w-prose font-[Archivo,system-ui,sans-serif] text-[15px] leading-relaxed"
-              style={{ color: 'rgba(10,17,31,0.72)' }}
+              style={{ color: 'rgba(242,237,228,0.72)' }}
             >
               {puzzle.reveal}
             </p>
@@ -193,14 +193,14 @@ export default function PlayView({
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <span
               className="rounded-full px-3 py-1 font-[Archivo,system-ui,sans-serif] text-[13px] font-semibold"
-              style={{ background: NAVY, color: '#F2EDE4' }}
+              style={{ background: NAVY, color: '#0A111F' }}
             >
               +{scoreFor(hints, attribution)} points
             </span>
             {questions.length > 0 ? (
               <span
                 className="font-[Archivo,system-ui,sans-serif] text-[13px]"
-                style={{ color: 'rgba(10,17,31,0.6)' }}
+                style={{ color: 'rgba(242,237,228,0.6)' }}
               >
                 {attribution ? 'Attribution correct' : 'Attribution missed'}
               </span>

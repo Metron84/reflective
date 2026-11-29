@@ -1,0 +1,28 @@
+/* Shared "Game Show Studio" stage for TRF games (Nov 2026). */
+.studio {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  color: #f2ede4;
+  background-color: #070c18;
+  background-image:
+    radial-gradient(ellipse 30% 60% at 18% 0%, rgba(127, 162, 255, 0.18), transparent 70%),
+    radial-gradient(ellipse 30% 60% at 82% 0%, rgba(127, 162, 255, 0.18), transparent 70%),
+    radial-gradient(ellipse 120% 70% at 50% -10%, #22345f 0%, #0a111f 55%, #03050a 100%);
+}
+.studio::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -30%;
+  right: -30%;
+  bottom: -110px;
+  height: 360px;
+  transform: perspective(460px) rotateX(64deg);
+  background:
+    radial-gradient(circle at 50% 30%, transparent 110px, rgba(242, 237, 228, 0.2) 111px 114px, transparent 115px),
+    linear-gradient(90deg, transparent calc(50% - 1.5px), rgba(242, 237, 228, 0.2) 0 calc(50% + 1.5px), transparent 0),
+    repeating-linear-gradient(90deg, #0f1830 0 64px, #0c1427 64px 128px);
+  box-shadow: inset 0 100px 100px #03050a;
+  pointer-events: none;
+}

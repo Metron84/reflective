@@ -16,8 +16,8 @@ import {
   type Progress,
 } from '@/lib/codemaster/progress';
 
-const NAVY = '#0A111F';
-const CREAM = '#F2EDE4';
+const NAVY = '#F2EDE4'; // studio: ink and lit tiles
+const CREAM = '#0A111F'; // studio: page and on-light ink
 const RED = '#D8232A';
 
 interface Props {
@@ -57,7 +57,7 @@ export default function JourneyMap({
       </h1>
       <p
         className="mt-4 max-w-prose font-[Archivo,system-ui,sans-serif] text-[16px] leading-relaxed"
-        style={{ color: 'rgba(10,17,31,0.75)' }}
+        style={{ color: 'rgba(242,237,228,0.75)' }}
       >
         Every grid holds something football already said out loud. The letters are
         there, stacked in their own columns, in the wrong order. Drop them back into
@@ -80,7 +80,7 @@ export default function JourneyMap({
         <p className="mt-1 font-[Archivo,system-ui,sans-serif] text-[14px] opacity-75">
           {rank.note}
         </p>
-        <div className="mt-4 h-[3px] w-full" style={{ background: 'rgba(242,237,228,0.25)' }}>
+        <div className="mt-4 h-[3px] w-full" style={{ background: 'rgba(10,17,31,0.2)' }}>
           <div
             className="h-full"
             style={{
@@ -120,11 +120,11 @@ export default function JourneyMap({
                 disabled={!unlocked}
                 onClick={() => onOpenChapter(index)}
                 className="group flex w-full items-start gap-4 border-t py-5 text-left disabled:cursor-not-allowed"
-                style={{ borderColor: 'rgba(10,17,31,0.18)', opacity: unlocked ? 1 : 0.38 }}
+                style={{ borderColor: 'rgba(242,237,228,0.18)', opacity: unlocked ? 1 : 0.38 }}
               >
                 <span
                   className="mt-1 w-10 shrink-0 font-[Archivo,system-ui,sans-serif] text-[13px] font-semibold tabular-nums"
-                  style={{ color: complete ? RED : 'rgba(10,17,31,0.45)' }}
+                  style={{ color: complete ? RED : 'rgba(242,237,228,0.45)' }}
                 >
                   {String(chapter.number).padStart(2, '0')}
                 </span>
@@ -137,13 +137,13 @@ export default function JourneyMap({
                   </span>
                   <span
                     className="mt-1 block font-[Archivo,system-ui,sans-serif] text-[14px]"
-                    style={{ color: 'rgba(10,17,31,0.65)' }}
+                    style={{ color: 'rgba(242,237,228,0.65)' }}
                   >
                     {chapter.subtitle}
                   </span>
                   <span
                     className="mt-2 block font-[Archivo,system-ui,sans-serif] text-[12px] uppercase tracking-[0.12em] tabular-nums"
-                    style={{ color: 'rgba(10,17,31,0.5)' }}
+                    style={{ color: 'rgba(242,237,228,0.5)' }}
                   >
                     {unlocked
                       ? `${solved} / ${chapter.puzzleIds.length} decoded`
@@ -177,7 +177,7 @@ export function ChapterView({ chapter, puzzles, progress, onPlay, onBack }: Chap
         type="button"
         onClick={onBack}
         className="font-[Archivo,system-ui,sans-serif] text-[13px] uppercase tracking-[0.12em]"
-        style={{ color: 'rgba(10,17,31,0.6)' }}
+        style={{ color: 'rgba(242,237,228,0.6)' }}
       >
         ← The journey
       </button>
@@ -196,13 +196,13 @@ export function ChapterView({ chapter, puzzles, progress, onPlay, onBack }: Chap
       </h2>
       <p
         className="mt-3 max-w-prose font-[Archivo,system-ui,sans-serif] text-[16px]"
-        style={{ color: 'rgba(10,17,31,0.7)' }}
+        style={{ color: 'rgba(242,237,228,0.7)' }}
       >
         {chapter.subtitle}
       </p>
       <p
         className="mt-2 font-[Archivo,system-ui,sans-serif] text-[13px] uppercase tracking-[0.12em] tabular-nums"
-        style={{ color: 'rgba(10,17,31,0.5)' }}
+        style={{ color: 'rgba(242,237,228,0.5)' }}
       >
         {solved} / {chapter.puzzleIds.length} decoded
       </p>
@@ -219,7 +219,7 @@ export function ChapterView({ chapter, puzzles, progress, onPlay, onBack }: Chap
               aria-label={`Puzzle ${index + 1}${record ? ', solved' : ''}`}
               className="flex aspect-square flex-col items-center justify-center rounded-[3px] border font-[Archivo,system-ui,sans-serif] transition-colors motion-safe:duration-150"
               style={{
-                borderColor: record ? NAVY : 'rgba(10,17,31,0.28)',
+                borderColor: record ? NAVY : 'rgba(242,237,228,0.28)',
                 background: record ? NAVY : 'transparent',
                 color: record ? CREAM : NAVY,
               }}
@@ -234,7 +234,7 @@ export function ChapterView({ chapter, puzzles, progress, onPlay, onBack }: Chap
       </div>
       <p
         className="mt-4 font-[Archivo,system-ui,sans-serif] text-[12px]"
-        style={{ color: 'rgba(10,17,31,0.5)' }}
+        style={{ color: 'rgba(242,237,228,0.5)' }}
       >
         Unsolved tiles show the letter count. Solved tiles show your score.
       </p>

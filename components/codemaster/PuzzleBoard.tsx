@@ -18,8 +18,8 @@ interface Props {
   onSolved: (hintsUsed: number) => void;
 }
 
-const CREAM = '#F2EDE4';
-const NAVY = '#0A111F';
+const CREAM = '#0A111F'; // studio: page and on-light ink
+const NAVY = '#F2EDE4'; // studio: ink and lit tiles
 const RED = '#D8232A';
 
 function useMaxWidth(): number {
@@ -267,8 +267,12 @@ export default function PuzzleBoard({ puzzle, onSolved }: Props) {
                   aria-label={`Place letter ${letter} in column ${col + 1}`}
                   className="aspect-square w-full rounded-[2px] border font-[Archivo,system-ui,sans-serif] text-[clamp(11px,2.6vw,20px)] font-semibold leading-none transition-colors motion-safe:duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
-                    borderColor: col === activeColumn ? RED : 'rgba(10,17,31,0.35)',
-                    background: col === activeColumn ? 'rgba(216,35,42,0.08)' : 'transparent',
+                    borderColor: col === activeColumn ? RED : 'rgba(127,162,255,0.35)',
+                    background:
+                      col === activeColumn
+                        ? 'linear-gradient(180deg,#5a1a24,#2a0a10)'
+                        : 'linear-gradient(180deg,#22325a,#0f1830)',
+                    boxShadow: col === activeColumn ? '0 3px 0 #1a0408, 0 0 14px rgba(255,70,76,0.45)' : '0 3px 0 #03050a',
                     color: NAVY,
                     outlineColor: RED,
                   }}
@@ -282,7 +286,10 @@ export default function PuzzleBoard({ puzzle, onSolved }: Props) {
       </div>
 
       {/* the line letters fall through */}
-      <div className="my-2 h-[3px] w-full" style={{ background: NAVY }} />
+      <div
+        className="my-2 h-[3px] w-full"
+        style={{ background: 'linear-gradient(90deg,transparent,#7fa2ff,transparent)', boxShadow: '0 0 12px rgba(127,162,255,0.8)' }}
+      />
 
       {/* answer grid */}
       <div className="flex flex-col gap-[2px]">
@@ -303,7 +310,7 @@ export default function PuzzleBoard({ puzzle, onSolved }: Props) {
                     className="aspect-square w-full rounded-[2px]"
                     style={{
                       background:
-                        cell.kind === 'gap' ? 'rgba(10,17,31,0.82)' : 'rgba(10,17,31,0.10)',
+                        cell.kind === 'gap' ? '#03050a' : 'rgba(127,162,255,0.06)',
                     }}
                   />
                 );
@@ -313,7 +320,7 @@ export default function PuzzleBoard({ puzzle, onSolved }: Props) {
                   <div
                     key={cell.col}
                     className="flex aspect-square w-full items-center justify-center rounded-[2px] font-[Archivo,system-ui,sans-serif] text-[clamp(11px,2.6vw,20px)] leading-none"
-                    style={{ color: 'rgba(10,17,31,0.45)' }}
+                    style={{ color: 'rgba(242,237,228,0.45)' }}
                   >
                     {cell.char}
                   </div>
@@ -345,9 +352,16 @@ export default function PuzzleBoard({ puzzle, onSolved }: Props) {
                         ? RED
                         : isCursor
                           ? RED
-                          : 'rgba(10,17,31,0.28)',
+                          : 'rgba(242,237,228,0.28)',
                     borderWidth: isCursor || isWrong ? 2 : 1,
-                    background: isLocked ? NAVY : isWrong ? 'rgba(216,35,42,0.12)' : 'transparent',
+                    background: isLocked
+                      ? NAVY
+                      : isWrong
+                        ? 'rgba(216,35,42,0.18)'
+                        : letter
+                          ? 'linear-gradient(180deg,#22325a,#0f1830)'
+                          : 'rgba(5,9,19,0.7)',
+                    boxShadow: isLocked ? '0 0 12px rgba(242,237,228,0.35)' : letter ? '0 2px 0 #03050a' : 'inset 0 2px 4px rgba(0,0,0,0.6)',
                     color: isLocked ? CREAM : NAVY,
                     outlineColor: RED,
                   }}
@@ -376,13 +390,13 @@ export default function PuzzleBoard({ puzzle, onSolved }: Props) {
           onClick={clearBoard}
           disabled={solved}
           className="rounded-full border px-4 py-2 font-[Archivo,system-ui,sans-serif] text-[13px] font-semibold uppercase tracking-[0.08em] disabled:opacity-40"
-          style={{ borderColor: 'rgba(10,17,31,0.3)', color: 'rgba(10,17,31,0.7)' }}
+          style={{ borderColor: 'rgba(242,237,228,0.3)', color: 'rgba(242,237,228,0.7)' }}
         >
           Start the grid again
         </button>
         <span
           className="ml-auto font-[Archivo,system-ui,sans-serif] text-[13px]"
-          style={{ color: 'rgba(10,17,31,0.6)' }}
+          style={{ color: 'rgba(242,237,228,0.6)' }}
         >
           {remaining} letters left{hints > 0 ? ` · ${hints} revealed` : ''}
         </span>
