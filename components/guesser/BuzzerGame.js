@@ -202,10 +202,22 @@ export default function BuzzerGame({ names, signedIn: signedInProp }) {
     setTimeout(frameBoard, 350);
     const data = apply(await post("buzz"));
     buzzing.current = false;
-    if (data?.current?.frozen && document.activeElement !== inputRef.current) {
-      inputRef.current?.focus({ preventScroll: true });
+    if (data?.current?.frozen && !touch) {
+      setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 30);
     }
   }
+
+  // Desktop: the space bar is the buzzer.
+  useEffect(() => {
+    if (!running || touch) return undefined;
+    const onKey = (e) => {
+      if (e.code !== "Space" || e.repeat || e.target?.tagName === "INPUT") return;
+      e.preventDefault();
+      tap();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   async function submit(body) {
     if (busy) return;
@@ -365,7 +377,6 @@ export default function BuzzerGame({ names, signedIn: signedInProp }) {
   const held = cur.frozen || freezing;
   const shown = cur.clues.slice(0, unlocked);
   const newest = shown.length - 1;
-  const earlier = shown.slice(0, newest).map((text, i) => ({ text, i })).reverse();
   const pts = (n) => `${n} point${n === 1 ? "" : "s"}`;
   const finalNext = cur.unlocksAtMs >= WINDOW_MS * 4;
   const head = locked
@@ -382,29 +393,62 @@ export default function BuzzerGame({ names, signedIn: signedInProp }) {
     <div className={styles.game} ref={gameRef}>
       {header}
 
-      <div className={`${styles.meter} ${held ? styles.meterHeld : ""}`}>
-        <div className={styles.cylinders} aria-hidden="true">
+      <div className={styles.set}>
+        <section className={styles.screen} aria-label="Clues">
+          {shown.slice(0, newest).map((text, i) => (
+            <p key={i} className={styles.past}>
+              <span className={styles.pastLabel}>Clue {i + 1} · {CLUE_LABELS[i]}</span>
+              {text}
+            </p>
+          ))}
+          <p className={`${styles.clue} ${newest > 0 ? styles.clueNew : ""}`} key={newest}>
+            <span className={styles.clueLabel}>Clue {newest + 1} · {CLUE_LABELS[newest]}</span>
+            {shown[newest]}
+          </p>
+          {cur.wrong?.length ? (
+            <p className={styles.tried}>
+              <span className={styles.triedLabel}>Not</span> {cur.wrong.join(", ")}
+            </p>
+          ) : null}
+        </section>
+
+        <div className={`${styles.tower} ${held ? styles.towerHeld : ""}`} aria-hidden="true">
           {[4, 3, 2, 1].map((n, i) => {
             const into = elapsed - i * WINDOW_MS;
             const fill = into <= 0 ? 1 : into >= WINDOW_MS ? 0 : 1 - into / WINDOW_MS;
             const active = into >= 0 && into < WINDOW_MS;
+            const spent = into >= WINDOW_MS;
             return (
-              <div key={n} className={styles.cyl}>
-                <div className={`${styles.tube} ${active ? styles.tubeActive : ""}`}>
-                  <div className={styles.liquid} style={{ height: `${Math.round(fill * 100)}%` }} />
-                </div>
-                <span className={styles.cylLabel}>{n}</span>
+              <div key={n} className={`${styles.led} ${active ? styles.ledOn : ""} ${spent ? styles.ledSpent : ""}`}>
+                {active ? <div className={styles.ledFill} style={{ height: `${Math.round(fill * 100)}%` }} /> : null}
+                <span className={styles.ledNum}>{n}</span>
               </div>
             );
           })}
         </div>
-        <div className={styles.final} aria-hidden="true">
-          <div className={styles.finalBar}>
-            <div className={styles.finalFill} style={{ width: `${Math.round(finalLeft * 100)}%` }} />
-          </div>
-          <p className={styles.finalLabel}>Final {BUZZER_WINDOW_SECONDS}s · 1 pt</p>
-        </div>
       </div>
+
+      <div className={`${styles.final} ${inFinal ? styles.finalLive : ""}`} aria-hidden="true">
+        <div className={styles.finalBar}>
+          <div className={styles.finalFill} style={{ width: `${Math.round(finalLeft * 100)}%` }} />
+        </div>
+        <p className={styles.finalLabel}>Final {BUZZER_WINDOW_SECONDS}s · 1 pt</p>
+      </div>
+
+      {!held ? (
+        <div className={styles.podium}>
+          <button
+            type="button"
+            className={styles.buzz}
+            onClick={tap}
+            disabled={locked}
+            aria-label={locked ? `Buzzer locked for ${unlockLeftSeconds} seconds` : "Buzz to answer"}
+          >
+            {locked ? <span className={styles.buzzLock}>{unlockLeftSeconds}</span> : "BUZZ"}
+          </button>
+          <div className={styles.plinth} />
+        </div>
+      ) : null}
 
       <form
         className={`${styles.answer} ${held ? styles.answerHeld : locked ? styles.answerOut : styles.answerIdle}`}
@@ -434,7 +478,7 @@ export default function BuzzerGame({ names, signedIn: signedInProp }) {
             onChange={(e) => setQuery(e.target.value)}
             onFocus={tap}
             onClick={tap}
-            placeholder={held ? "Type the player's name" : locked ? "Buzzer locked" : "Tap to answer"}
+            placeholder="Type the player's name"
             disabled={locked}
             autoComplete="off"
             autoCapitalize="words"
@@ -468,28 +512,6 @@ export default function BuzzerGame({ names, signedIn: signedInProp }) {
           />
         ) : null}
       </form>
-
-      <section className={styles.clues} aria-label="Clues">
-        <p className={`${styles.clue} ${newest > 0 ? styles.clueNew : ""}`} key={newest}>
-          <span className={styles.clueLabel}>Clue {newest + 1} · {CLUE_LABELS[newest]}</span>
-          {shown[newest]}
-        </p>
-        {cur.wrong?.length ? (
-          <p className={styles.tried}>
-            <span className={styles.triedLabel}>Not</span> {cur.wrong.join(", ")}
-          </p>
-        ) : null}
-        {earlier.length ? (
-          <ul className={styles.earlier}>
-            {earlier.map(({ text, i }) => (
-              <li key={i} className={styles.past}>
-                <span className={styles.pastLabel}>{i + 1} · {CLUE_LABELS[i]}</span>
-                {text}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
 
       <p className={styles.sr} aria-live="polite">
         Clue {unlocked} showing. {value} points on offer.
