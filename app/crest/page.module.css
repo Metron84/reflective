@@ -61,7 +61,7 @@
 }
 
 .crestPanel {
-  --font-display: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-archivo), "Archivo Black", "Archivo", system-ui, sans-serif;
   overflow: hidden;
 }
 
@@ -72,7 +72,7 @@
   --ink: #2a3547;
   --edge: #ded3c2;
   --font-ui: var(--font-archivo), "Archivo", system-ui, sans-serif;
-  --font-display: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-archivo), "Archivo Black", "Archivo", system-ui, sans-serif;
   --pad: clamp(20px, 5vw, 40px);
   min-height: 100svh;
   background: var(--cream);

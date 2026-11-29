@@ -76,7 +76,7 @@ export async function renderShareCardPng(data) {
   ctx.textAlign = "center";
   ctx.fillStyle = NAVY;
 
-  ctx.font = '600 72px "Bodoni Moda", Georgia, "Times New Roman", serif';
+  ctx.font = '900 72px "Archivo Black", Archivo, sans-serif';
   y = wrapText(ctx, archetypeName, W / 2, y, textWidth, 78, 2) + 28;
 
   ctx.font = '400 28px "Archivo", system-ui, sans-serif';

@@ -5,6 +5,7 @@ import CrestApp from "@the-crest/components/crest/CrestApp";
 import { CREST_ENABLED } from "@/lib/config";
 import { montserrat } from "../montserrat";
 import styles from "../page.module.css";
+import studio from "@/components/games/studio.module.css";
 
 export const metadata = {
   title: "Play The Crest",
@@ -28,7 +29,7 @@ export default async function CrestPlayPage() {
 
   return (
     <div
-      className={`${styles.crestPlay} ${styles.crestPanel} ${montserrat.variable}`}
+      className={`${styles.crestPlay} ${styles.crestPanel} ${studio.studio} ${montserrat.variable}`}
       data-crest-play
     >
       <CrestApp clubs={clubs} />

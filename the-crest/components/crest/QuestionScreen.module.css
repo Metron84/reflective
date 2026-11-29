@@ -245,3 +245,18 @@
     transition: none;
   }
 }
+
+/* Studio redesign: options are lit screens */
+.opt {
+  border: 2px solid rgba(59, 91, 176, 0.9) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, rgba(13, 26, 58, 0.95), rgba(8, 17, 38, 0.95)) !important;
+  box-shadow: 0 4px 0 #03050a, inset 0 0 18px rgba(60, 110, 255, 0.12);
+  color: #f2ede4 !important;
+}
+.picked {
+  border-color: #ff8a8e !important;
+  background: linear-gradient(180deg, #5a1a24, #2a0a10) !important;
+  box-shadow: 0 4px 0 #1a0408, 0 0 22px rgba(255, 70, 76, 0.5) !important;
+}
+.q { font-family: "Archivo Black", var(--font-archivo), Archivo, sans-serif !important; text-shadow: 0 0 18px rgba(127, 162, 255, 0.45); }
