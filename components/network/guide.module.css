@@ -1,0 +1,10 @@
+.steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.step { border: 1px solid rgba(242, 237, 228, 0.12); border-radius: 12px; background: #1e283c; padding: 12px 14px; transition: border-color 0.2s; }
+.on { border-color: #d8232a; }
+.done .num { background: #2f9e5a; }
+.stepBtn { display: flex; align-items: center; gap: 14px; width: 100%; background: none; border: 0; color: inherit; cursor: pointer; text-align: left; padding: 0; }
+.num { width: 38px; height: 38px; border-radius: 50%; background: #d8232a; display: grid; place-items: center; font-family: var(--font-display); font-size: 17px; flex: 0 0 auto; }
+.word { font-family: var(--font-display); font-size: 24px; text-transform: uppercase; }
+.line { margin: 10px 0 2px 52px; color: rgba(242, 237, 228, 0.75); line-height: 1.5; font-size: 14.5px; }
+.actions { margin-top: 18px; }
+.hint { margin-top: 12px; text-align: center; font-size: 12.5px; color: rgba(242, 237, 228, 0.5); }

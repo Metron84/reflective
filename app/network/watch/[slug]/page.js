@@ -1,0 +1,41 @@
+import { notFound } from "next/navigation";
+import Player from "@/components/network/Player";
+import { FilmCard, Rail } from "@/components/network/Cards";
+import { getFilm, nextFilms } from "@/lib/network/catalogue";
+import { publicQuestions } from "@/lib/network/questions";
+import s from "@/components/network/network.module.css";
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const film = getFilm(slug);
+  return { title: film ? film.title : "Watch" };
+}
+
+export default async function WatchPage({ params, searchParams }) {
+  const { slug } = await params;
+  const query = await searchParams;
+  const film = getFilm(slug);
+  if (!film) notFound();
+  const questions = publicQuestions(film.slug, film.seconds);
+  const startAt = Math.max(0, Math.min(film.seconds || 0, Number.parseInt(query?.t, 10) || 0));
+  const next = nextFilms(film, 10);
+
+  return (
+    <div className={s.wrapWide}>
+      <Player
+        key={film.slug}
+        film={film}
+        questions={questions}
+        startAt={startAt}
+        nextFilms={next.slice(0, 1)}
+      />
+      <div className={s.wrapInner}>
+        <Rail title="Watch next" sub="No dead ends. The next one is ready.">
+          {next.map((f) => (
+            <FilmCard key={f.slug} film={f} />
+          ))}
+        </Rail>
+      </div>
+    </div>
+  );
+}

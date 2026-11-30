@@ -137,7 +137,10 @@ export default async function RootLayout({ children }) {
   const appHost = Boolean(appForHost(host));
   // Clock End Dubai is a standalone sign-up page: no site header or footer.
   const clockEnd = pathname === "/clockend" || pathname.startsWith("/clockend/");
-  const hideChrome = appHost || crestApp || watchWith || clockEnd;
+  // The TRF Network has its own top bar and tab bar.
+  const networkApp =
+    pathname === "/network" || pathname.startsWith("/network/") || appForHost(host)?.slug === "watch";
+  const hideChrome = appHost || crestApp || watchWith || clockEnd || networkApp;
 
   return (
     <html
@@ -156,7 +159,7 @@ export default async function RootLayout({ children }) {
         className={
           ultimaApp
             ? "flex min-h-full flex-col ultima-app"
-            : crestApp
+            : crestApp || networkApp
               ? "flex min-h-full flex-col bg-[#0A111F]"
               : "flex min-h-full flex-col"
         }
@@ -166,7 +169,7 @@ export default async function RootLayout({ children }) {
         <main className="flex flex-1 flex-col">{children}</main>
         {hideChrome ? null : <SiteFooter />}
         {appHost && !playApp ? <SwRegister /> : null}
-        {ultimaApp || crestApp || playApp || clockEnd ? null : <InstallHint />}
+        {ultimaApp || crestApp || playApp || clockEnd || networkApp ? null : <InstallHint />}
       </body>
     </html>
   );

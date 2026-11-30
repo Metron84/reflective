@@ -1,0 +1,18 @@
+.event { display: grid; gap: 18px; margin-top: 20px; padding: 20px; border-radius: 16px; background: #141c2c; border: 1px solid rgba(242, 237, 228, 0.12); }
+@media (min-width: 900px) { .event { grid-template-columns: 1fr 340px; gap: 28px; padding: 26px; } }
+.tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.eventTitle { font-size: clamp(26px, 6vw, 44px); margin-top: 12px; }
+.venue { margin-top: 10px; font-size: 13px; color: rgba(242, 237, 228, 0.55); }
+.clubs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.clubs span { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(242, 237, 228, 0.2); font-size: 12px; font-weight: 700; }
+.eventSide { background: #1e283c; border-radius: 12px; padding: 16px; align-self: start; }
+.sideLine { color: rgba(242, 237, 228, 0.75); margin-bottom: 12px; font-size: 14px; }
+.done { display: flex; gap: 12px; align-items: flex-start; }
+.done svg { width: 22px; height: 22px; color: #6fd99a; flex: 0 0 auto; }
+.done b { display: block; font-family: var(--font-display); text-transform: uppercase; }
+.done span { font-size: 13.5px; color: rgba(242, 237, 228, 0.7); }
+.link { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 12px; background: #141c2c; border: 1px solid rgba(242, 237, 228, 0.12); color: #f2ede4; text-decoration: none; }
+.link b { font-family: var(--font-display); text-transform: uppercase; }
+.link span { font-size: 13px; color: rgba(242, 237, 228, 0.7); flex: 1; }
+.link em { font-style: normal; font-size: 12px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; color: #ff6b70; }
+.link em svg { width: 14px; height: 14px; }

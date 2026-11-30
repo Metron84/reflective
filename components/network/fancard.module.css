@@ -1,0 +1,31 @@
+.card { position: relative; max-width: 440px; aspect-ratio: 1.586; border-radius: 18px; padding: 20px; background: linear-gradient(135deg, #1e283c 0%, #0a111f 70%); border: 1px solid rgba(242, 237, 228, 0.18); display: flex; flex-direction: column; overflow: hidden; }
+.card::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(216, 35, 42, 0.35), transparent 70%); }
+.legend { border-color: #d6aa46; }
+.cardTop { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+.brand { background: #d8232a; font-family: var(--font-display); padding: 5px 8px; border-radius: 6px; font-size: 14px; }
+.tier { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; color: #d6aa46; }
+.name { font-size: clamp(26px, 7vw, 36px); margin-top: auto; position: relative; z-index: 1; }
+.club { color: rgba(242, 237, 228, 0.7); font-size: 13px; margin-top: 4px; position: relative; z-index: 1; }
+.cardBottom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; position: relative; z-index: 1; }
+.cardBottom span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(242, 237, 228, 0.5); }
+.cardBottom b { display: block; font-family: var(--font-display); font-size: 18px; margin-top: 2px; }
+.progressHead { display: flex; flex-direction: column; gap: 4px; }
+.progressHead span { font-size: 13px; color: rgba(242, 237, 228, 0.6); }
+.bar { height: 10px; border-radius: 5px; background: #1e283c; margin-top: 12px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: #d8232a; border-radius: 5px; transition: width 0.5s; }
+.ladder { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 860px) { .ladder { grid-template-columns: repeat(4, 1fr); } }
+.rung { border-radius: 12px; padding: 14px; background: #141c2c; border: 1px solid rgba(242, 237, 228, 0.12); display: flex; flex-direction: column; gap: 6px; min-height: 130px; }
+.reached { border-color: rgba(216, 35, 42, 0.6); }
+.current { border: 2px solid #d8232a; padding: 13px; }
+.rungLegend { background: #2a1418; }
+.rungLegend .rungName { color: #d6aa46; }
+.rungName { font-family: var(--font-display); text-transform: uppercase; font-size: 16px; }
+.rungPerk { font-size: 13px; color: rgba(242, 237, 228, 0.75); line-height: 1.4; flex: 1; }
+.rungFrom { font-size: 12px; color: #ff6b70; font-weight: 700; }
+.codeRow { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.code { font-size: 34px; letter-spacing: 0.08em; }
+.history { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 2px; }
+.history li { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(242, 237, 228, 0.08); font-size: 14px; }
+.plus { color: #6fd99a; }
+.minus { color: #ff8a8f; }
