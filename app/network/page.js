@@ -23,11 +23,10 @@ export default async function NetworkHome() {
   const cats = [
     ...(mine.length ? [{ id: "for-you", label: "For you" }] : []),
     { id: "play-along", label: "Play along" },
+    ...cat.categories.filter((c) => c.films.length).map((c) => ({ id: c.id, label: c.label })),
     { id: "reels", label: "Reels" },
     ...(cat.gallery.length ? [{ id: "gallery", label: "Gallery" }] : []),
     { id: "shows", label: "Shows" },
-    { id: "latest", label: "Latest" },
-    ...(cat.podcasts.length ? [{ id: "podcasts", label: "Podcasts" }] : []),
   ];
 
   return (
@@ -101,6 +100,16 @@ export default async function NetworkHome() {
           ))}
         </Rail>
 
+        {cat.categories
+          .filter((c) => c.films.length)
+          .map((c) => (
+            <Rail key={c.id} id={c.id} title={c.label} sub={c.line} href={`/network/c/${c.id}`}>
+              {c.films.slice(0, 14).map((film) => (
+                <FilmCard key={film.slug} film={film} meta={c.id === "podcasts" ? "Podcast" : undefined} />
+              ))}
+            </Rail>
+          ))}
+
         <Rail id="reels" title="Reels" sub="The newest first. One tap from the full episode." href="/network/reels">
           {cat.reels.slice(0, 16).map((reel) => (
             <ReelCard key={reel.slug} reel={reel} />
@@ -120,20 +129,6 @@ export default async function NetworkHome() {
             <ShowCard key={show.id} show={show} />
           ))}
         </Rail>
-
-        <Rail id="latest" title="Latest" href="/network/clubs">
-          {cat.longForm.slice(0, 14).map((film) => (
-            <FilmCard key={film.slug} film={film} />
-          ))}
-        </Rail>
-
-        {cat.podcasts.length ? (
-          <Rail id="podcasts" title="The Set Piece" sub="The TRF podcast. Debates, games and hot takes.">
-            {cat.podcasts.map((film) => (
-              <FilmCard key={film.slug} film={film} meta="Podcast" />
-            ))}
-          </Rail>
-        ) : null}
 
         <section className={`${s.section} ${s.grid2}`}>
           <Link href="/network/store" className={s.panel} style={{ textDecoration: "none", color: "inherit" }}>
