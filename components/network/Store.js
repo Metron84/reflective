@@ -5,43 +5,21 @@ import { useState } from "react";
 import { X, Check, Gift, Users } from "lucide-react";
 import { useNetwork } from "@/components/network/NetworkShell";
 import { MEMBERSHIP, formatPoints } from "@/lib/network/points";
+import { ART } from "@/components/network/StoreArt";
 import st from "@/components/network/store.module.css";
 import s from "@/components/network/network.module.css";
 
 function Art({ kind }) {
-  if (kind === "gift") {
-    return (
-      <svg viewBox="0 0 160 100" className={st.art} aria-hidden>
-        <rect x="18" y="16" width="124" height="68" rx="10" fill="#F2EDE4" />
-        <rect x="18" y="16" width="124" height="16" fill="#D8232A" />
-        <text x="30" y="66" fontFamily="var(--font-display)" fontSize="20" fill="#0A111F">AED 50</text>
-      </svg>
-    );
-  }
-  if (kind === "pack") {
-    return (
-      <svg viewBox="0 0 160 100" className={st.art} aria-hidden>
-        <rect x="40" y="12" width="56" height="78" rx="6" fill="#1E283C" stroke="#F2EDE4" strokeOpacity="0.4" transform="rotate(-10 68 51)" />
-        <rect x="56" y="10" width="56" height="78" rx="6" fill="#D8232A" />
-        <text x="84" y="54" textAnchor="middle" fontFamily="var(--font-display)" fontSize="14" fill="#F2EDE4">TRF</text>
-      </svg>
-    );
-  }
-  if (kind === "card") {
-    return (
-      <svg viewBox="0 0 160 100" className={st.art} aria-hidden>
-        <rect x="56" y="8" width="54" height="84" rx="6" fill="#F2EDE4" />
-        <circle cx="83" cy="38" r="14" fill="#0A111F" />
-        <rect x="64" y="58" width="38" height="6" rx="3" fill="#D8232A" />
-        <rect x="68" y="70" width="30" height="4" rx="2" fill="#0A111F" opacity="0.4" />
-      </svg>
-    );
-  }
+  const Render = ART[kind] ?? ART.gift;
+  return <Render />;
+}
+
+function Progress({ balance, cost }) {
+  const pct = Math.max(0, Math.min(100, Math.round((balance / cost) * 100)));
   return (
-    <svg viewBox="0 0 160 100" className={st.art} aria-hidden>
-      <path d="M58 14 L40 26 L48 42 L56 38 L56 90 L104 90 L104 38 L112 42 L120 26 L102 14 Q80 26 58 14 Z" fill="#D8232A" />
-      <path d="M66 66 q8 -10 14 0 t14 -4" stroke="#F2EDE4" strokeWidth="3" fill="none" strokeLinecap="round" />
-    </svg>
+    <div className={st.progress} aria-label={`${pct}% of the way`}>
+      <i style={{ width: `${pct}%` }} />
+    </div>
   );
 }
 
@@ -54,6 +32,8 @@ export default function Store({ items }) {
   const [reserving, setReserving] = useState(false);
   const balance = me?.balance ?? 0;
   const membership = me?.membership ?? "free";
+  const featured = [...items].sort((a, b) => b.cost - a.cost)[0];
+  const rest = items.filter((i) => i !== featured);
 
   async function redeem() {
     if (!pick) return;
@@ -83,28 +63,77 @@ export default function Store({ items }) {
       <div className={s.pageHead}>
         <div className={s.eyebrow}>The points shop</div>
         <h1 className={`${s.display} ${s.pageTitle}`}>Spend what you earned</h1>
-        <p className={s.pageLine}>
-          {signedIn ? (
-            <>
-              You have <b>{formatPoints(balance)} points</b> to spend.
-            </>
-          ) : (
-            "Join free, watch, answer, and your points land here."
-          )}
-        </p>
       </div>
 
+      <div className={`${s.glass} ${st.balance}`}>
+        <div>
+          <span className={st.balLabel}>{signedIn ? "Your points" : "Start earning"}</span>
+          {signedIn ? (
+            <b className={st.balValue}>{formatPoints(balance)}</b>
+          ) : (
+            <p className={st.balPitch}>Every answer and every minute you watch pays points.</p>
+          )}
+        </div>
+        {signedIn ? (
+          <Link href="/network" className={`${s.btn} ${s.btnGhost} ${st.balBtn}`}>
+            Earn more
+          </Link>
+        ) : (
+          <Link href={joinHref} className={`${s.btn} ${s.btnRed} ${st.balBtn}`}>
+            Join free
+          </Link>
+        )}
+      </div>
+
+      {featured ? (
+        <section className={st.feature}>
+          <div className={st.stage}>
+            <div className={st.spot} aria-hidden />
+            <div className={st.floatArt}>
+              <Art kind={featured.art} />
+            </div>
+          </div>
+          <div className={st.featureBody}>
+            <span className={`${s.badge} ${s.badgeGold}`}>Top prize</span>
+            <h2 className={`${s.display} ${st.featureName}`}>{featured.name}</h2>
+            <p className={st.line}>{featured.line}</p>
+            <div className={st.featureCost}>{formatPoints(featured.cost)} pts</div>
+            {signedIn ? (
+              <>
+                <Progress balance={balance} cost={featured.cost} />
+                <p className={st.toGo}>
+                  {balance >= featured.cost ? "You can redeem this now." : `${formatPoints(featured.cost - balance)} points to go.`}
+                </p>
+                {balance >= featured.cost ? (
+                  <button type="button" className={`${s.btn} ${s.btnRed}`} onClick={() => setPick(featured)}>
+                    Redeem
+                  </button>
+                ) : null}
+              </>
+            ) : (
+              <Link href={joinHref} className={`${s.btn} ${s.btnRed}`}>
+                Join and start earning
+              </Link>
+            )}
+          </div>
+        </section>
+      ) : null}
+
       <div className={st.grid}>
-        {items.map((item) => {
+        {rest.map((item) => {
           const affordable = signedIn && balance >= item.cost;
           return (
             <div key={item.id} className={st.item}>
               <div className={st.artBox}>
-                <Art kind={item.art} />
+                <div className={st.spotSmall} aria-hidden />
+                <div className={st.floatArt}>
+                  <Art kind={item.art} />
+                </div>
               </div>
               <div className={st.body}>
                 <div className={st.name}>{item.name}</div>
                 <div className={st.line}>{item.line}</div>
+                {signedIn ? <Progress balance={balance} cost={item.cost} /> : null}
                 <div className={st.foot}>
                   <span className={st.cost}>{formatPoints(item.cost)} pts</span>
                   {signedIn ? (
@@ -122,7 +151,7 @@ export default function Store({ items }) {
           );
         })}
         <Link href="/network/cards" className={st.item}>
-          <div className={st.artBox}>
+          <div className={`${st.artBox} ${st.iconBox}`}>
             <Gift className={st.icon} aria-hidden />
           </div>
           <div className={st.body}>
@@ -135,7 +164,7 @@ export default function Store({ items }) {
           </div>
         </Link>
         <a href="mailto:melo@thereflectivefootball.com?subject=Club%20prices%20on%20the%20TRF%20Network" className={st.item}>
-          <div className={st.artBox}>
+          <div className={`${st.artBox} ${st.iconBox}`}>
             <Users className={st.icon} aria-hidden />
           </div>
           <div className={st.body}>

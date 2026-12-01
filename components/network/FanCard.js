@@ -38,6 +38,15 @@ export default function FanCard({ name, club, memberNumber }) {
   const next = nextTier(lifetime);
   const progress = next ? Math.round(((lifetime - tier.from) / (next.from - tier.from)) * 100) : 100;
 
+  function tilt(e) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    e.currentTarget.style.setProperty("--rx", `${(0.5 - y) * 14}deg`);
+    e.currentTarget.style.setProperty("--ry", `${(x - 0.5) * 18}deg`);
+    e.currentTarget.style.setProperty("--mx", `${x * 100}%`);
+  }
+
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(me?.code ?? "");
@@ -79,7 +88,15 @@ export default function FanCard({ name, club, memberNumber }) {
         <div className={s.eyebrow}>Your Fan Card</div>
       </div>
 
-      <div className={`${f.card} ${tier.name === "Legend" ? f.legend : ""}`}>
+      <div
+        className={`${f.card} ${tier.name === "Legend" ? f.legend : ""}`}
+        onPointerMove={tilt}
+        onPointerLeave={(e) => {
+          e.currentTarget.style.setProperty("--rx", "0deg");
+          e.currentTarget.style.setProperty("--ry", "0deg");
+        }}
+      >
+        <span className={f.holo} aria-hidden />
         <div className={f.cardTop}>
           <span className={f.brand}>TRF</span>
           <span className={f.tier}>{tier.name}</span>

@@ -1,4 +1,8 @@
-.card { position: relative; max-width: 440px; aspect-ratio: 1.586; border-radius: 18px; padding: 20px; background: linear-gradient(135deg, #1e283c 0%, #0a111f 70%); border: 1px solid rgba(242, 237, 228, 0.18); display: flex; flex-direction: column; overflow: hidden; }
+.card { --rx: 0deg; --ry: 0deg; --mx: 30%; position: relative; max-width: 440px; aspect-ratio: 1.586; border-radius: 20px; padding: 20px; background: radial-gradient(120% 90% at 0% 0%, #2b3a5c 0%, #141d31 45%, #0a111f 100%); border: 1px solid rgba(242, 237, 228, 0.18); display: flex; flex-direction: column; overflow: hidden; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.35s cubic-bezier(.2,.8,.2,1); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04) inset; animation: cardIn 0.7s cubic-bezier(.2,.8,.2,1) both; touch-action: pan-y; }
+@keyframes cardIn { from { opacity: 0; transform: perspective(900px) rotateX(18deg) translateY(20px); } to { opacity: 1; } }
+.holo { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(115deg, transparent 20%, rgba(127, 227, 255, 0.16) 38%, rgba(214, 170, 70, 0.22) 46%, rgba(255, 122, 182, 0.16) 54%, transparent 72%); background-size: 260% 100%; background-position: var(--mx) 0; mix-blend-mode: screen; animation: holoDrift 6s ease-in-out infinite alternate; }
+@keyframes holoDrift { from { background-position: 10% 0; } to { background-position: 90% 0; } }
+@media (prefers-reduced-motion: reduce) { .card, .holo { animation: none; } }
 .card::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(216, 35, 42, 0.35), transparent 70%); }
 .legend { border-color: #d6aa46; }
 .cardTop { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }

@@ -2,21 +2,20 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Check } from "lucide-react";
-import Guide from "@/components/network/Guide";
-import { useNetwork } from "@/components/network/NetworkShell";
+import { Check, Search } from "lucide-react";
 import j from "@/components/network/join.module.css";
 import s from "@/components/network/network.module.css";
 
-export default function JoinFlow({ name, tiles, initial, allClubs }) {
+/** Step 2 of joining: your name and your clubs. Then the tour starts on the home screen. */
+export default function JoinFlow({ firstTime, name: initialName, consent: initialConsent, tiles, initial, allClubs }) {
   const router = useRouter();
-  const { supabase, setMe } = useNetwork();
+  const [name, setName] = useState(initialName);
+  const [consent, setConsent] = useState(initialConsent);
   const [picked, setPicked] = useState(initial);
   const [extra, setExtra] = useState([]);
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [guide, setGuide] = useState(false);
 
   const shown = useMemo(() => [...new Set([...tiles, ...extra])], [tiles, extra]);
   const suggestions = useMemo(() => {
@@ -37,41 +36,39 @@ export default function JoinFlow({ name, tiles, initial, allClubs }) {
   }
 
   async function save() {
-    if (!picked.length) {
-      setError("Pick at least one club so the network can build around you.");
-      return;
-    }
+    if (!name.trim()) return setError("Add the name you want on your Fan Card.");
+    if (!picked.length) return setError("Pick at least one club so the network can build around you.");
     setSaving(true);
     setError("");
-    const res = await fetch("/api/network/clubs", {
+    const res = await fetch("/api/auth/welcome", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clubs: picked }),
+      body: JSON.stringify({ preferredName: name.trim(), clubs: picked, marketingConsent: consent }),
     });
     setSaving(false);
-    if (!res.ok) {
-      setError("That didn't save. Try again.");
-      return;
-    }
-    setGuide(true);
-  }
-
-  async function finish() {
-    if (supabase) {
-      await supabase.rpc("network_guide_done");
-      setMe((prev) => (prev ? { ...prev, guide_seen: true } : prev));
-    }
-    router.push("/network");
+    if (!res.ok) return setError("That didn't save. Try again.");
+    router.push(firstTime ? "/network?tour=1" : "/network");
     router.refresh();
   }
 
   return (
-    <div className={s.wrap}>
+    <div className={`${s.wrap} ${j.page}`}>
       <div className={s.pageHead}>
-        <div className={s.eyebrow}>Welcome{name ? `, ${name}` : ""}</div>
-        <h1 className={`${s.display} ${s.pageTitle}`}>Pick your clubs</h1>
-        <p className={s.pageLine}>The network rebuilds around them. Your first pick leads your home screen. Pick nations too.</p>
+        {firstTime ? (
+          <div className={j.stepper} aria-label="Step 2 of 2">
+            <span className={j.stepDone} />
+            <span className={j.stepOn} />
+          </div>
+        ) : null}
+        <div className={s.eyebrow}>{firstTime ? "Almost in" : "Your clubs"}</div>
+        <h1 className={`${s.display} ${s.pageTitle}`}>{firstTime ? "Make it yours" : "Pick your clubs"}</h1>
+        <p className={s.pageLine}>The network rebuilds around your clubs. Your first pick leads your home screen. Nations count too.</p>
       </div>
+
+      <label className={s.field} style={{ maxWidth: 420 }}>
+        <span>Name on your Fan Card</span>
+        <input className={s.input} value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} placeholder="Your name" autoComplete="given-name" />
+      </label>
 
       <div className={j.grid}>
         {shown.map((club) => {
@@ -80,19 +77,18 @@ export default function JoinFlow({ name, tiles, initial, allClubs }) {
           return (
             <button key={club} type="button" className={`${j.tile} ${on ? j.on : ""}`} onClick={() => toggle(club)} aria-pressed={on}>
               <span className={j.name}>{club}</span>
-              {on ? (
-                <span className={j.tick}>
-                  {order === 0 ? "1st" : <Check aria-hidden />}
-                </span>
-              ) : null}
+              {on ? <span className={j.tick}>{order === 0 ? "1st" : <Check aria-hidden />}</span> : null}
             </button>
           );
         })}
       </div>
 
-      <label className={s.field} style={{ maxWidth: 420 }}>
+      <label className={`${s.field} ${j.searchField}`}>
         <span>Another club</span>
-        <input className={s.input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search clubs" />
+        <span className={j.searchWrap}>
+          <Search aria-hidden />
+          <input className={s.input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search clubs" />
+        </span>
       </label>
       {suggestions.length ? (
         <div className={j.suggest}>
@@ -104,17 +100,24 @@ export default function JoinFlow({ name, tiles, initial, allClubs }) {
         </div>
       ) : null}
 
+      <label className={j.consent}>
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span>Send me TRF news and invites to nights in Dubai.</span>
+      </label>
+
       <div className={j.bar}>
         <div className={j.barIn}>
           <span className={j.count}>{picked.length ? `${picked.length} picked` : "Nothing picked yet"}</span>
           <button type="button" className={`${s.btn} ${s.btnRed}`} onClick={save} disabled={saving}>
-            {saving ? "Saving" : "Continue"}
+            {saving ? "Saving" : firstTime ? "Enter the network" : "Save"}
           </button>
         </div>
-        {error ? <p className={s.err} role="alert">{error}</p> : null}
+        {error ? (
+          <p className={s.err} role="alert">
+            {error}
+          </p>
+        ) : null}
       </div>
-
-      {guide ? <Guide onClose={finish} onDone={() => {}} finishLabel="Start watching" /> : null}
     </div>
   );
 }

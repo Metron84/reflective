@@ -1,15 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { House, Shield, Radio, IdCard, ShoppingBag, CircleHelp } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 import { formatPoints } from "@/lib/network/points";
-import Guide from "@/components/network/Guide";
+import Tour from "@/components/network/Tour";
 import s from "@/components/network/network.module.css";
 
 const NetworkContext = createContext(null);
+const TOUR_KEY = "trf-network-tour-v1";
+
+function tourSteps(signedIn) {
+  return [
+    { target: "hero-cta", title: "Start here", body: "Tap to watch. Every film plays right here on the network." },
+    { target: "chips", title: "Pick a category", body: "Jump to Play along, Reels, Shows or Podcasts." },
+    { target: "play-row", title: "Play along", body: "Films with the red badge ask questions while you watch. The film keeps playing. Right answers pay points." },
+    signedIn
+      ? { target: "points", title: "Your points", body: "Every answer, and every full minute you watch, lands here." }
+      : { target: "points", title: "Join free", body: "Join to keep your points. One tap with Google, or an email link." },
+    { target: "tab-store", title: "Spend them", body: "Gift cards, fan card packs and a signed jersey are waiting in the Store." },
+    { target: "help", title: "Lost?", body: "Tap here any time and this tour plays again." },
+  ];
+}
 
 export function useNetwork() {
   const ctx = useContext(NetworkContext);
@@ -34,6 +48,7 @@ function normalisePath(pathname) {
 
 export default function NetworkShell({ signedIn, joinHref, children }) {
   const pathname = normalisePath(usePathname());
+  const router = useRouter();
   const supabase = useMemo(() => (signedIn ? createClient() : null), [signedIn]);
   const [me, setMe] = useState(null);
   const [toast, setToast] = useState(null);
@@ -60,19 +75,40 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
     };
   }, [supabase]);
 
-  // First visit after joining: the guide opens once, then never on its own again.
-  const autoGuided = useRef(false);
+  // The tour: first visit (signed in or not), after joining (?tour=1), or from the ? button.
+  const autoTour = useRef(false);
   useEffect(() => {
-    if (!me || me.guide_seen || autoGuided.current || pathname.startsWith("/network/join")) return;
-    autoGuided.current = true;
-    setGuideOpen(true);
-  }, [me, pathname]);
+    if (pathname !== "/network") return;
+    const asked = new URLSearchParams(window.location.search).get("tour") === "1";
+    if (!asked && autoTour.current) return;
+    let seen = false;
+    try {
+      seen = window.localStorage.getItem(TOUR_KEY) === "1";
+    } catch {}
+    if (!asked && signedIn && !me) return; // wait for the account to load
+    if (asked || !seen || (signedIn && me && !me.guide_seen)) {
+      autoTour.current = true;
+      const id = setTimeout(() => setGuideOpen(true), 700);
+      return () => clearTimeout(id);
+    }
+  }, [pathname, signedIn, me]);
 
-  const guideDone = useCallback(async () => {
-    if (!supabase || me?.guide_seen) return;
-    await supabase.rpc("network_guide_done");
-    setMe((prev) => (prev ? { ...prev, guide_seen: true } : prev));
-  }, [supabase, me]);
+  const tourDone = useCallback(async () => {
+    setGuideOpen(false);
+    try {
+      window.localStorage.setItem(TOUR_KEY, "1");
+    } catch {}
+    if (new URLSearchParams(window.location.search).get("tour")) router.replace("/network", { scroll: false });
+    if (supabase && me && !me.guide_seen) {
+      await supabase.rpc("network_guide_done");
+      setMe((prev) => (prev ? { ...prev, guide_seen: true } : prev));
+    }
+  }, [router, supabase, me]);
+
+  const openTour = useCallback(() => {
+    if (pathname === "/network") setGuideOpen(true);
+    else router.push("/network?tour=1");
+  }, [pathname, router]);
 
   const notify = useCallback((message) => {
     setToast(message);
@@ -95,8 +131,8 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ signedIn, supabase, me, setMe, refresh, notify, applyResult, joinHref, openGuide: () => setGuideOpen(true) }),
-    [signedIn, supabase, me, refresh, notify, applyResult, joinHref],
+    () => ({ signedIn, supabase, me, setMe, refresh, notify, applyResult, joinHref, openGuide: openTour }),
+    [signedIn, supabase, me, refresh, notify, applyResult, joinHref, openTour],
   );
 
   return (
@@ -110,23 +146,23 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
             </Link>
             <nav className={s.tabsTop} aria-label="Network">
               {TABS.map((tab) => (
-                <Link key={tab.href} href={tab.href} className={`${s.tabTop} ${tab.match(pathname) ? s.tabTopOn : ""}`}>
+                <Link key={tab.href} href={tab.href} className={`${s.tabTop} ${tab.match(pathname) ? s.tabTopOn : ""}`} data-tour={`tab-${tab.label.toLowerCase()}`}>
                   {tab.label}
                 </Link>
               ))}
             </nav>
             <div className={s.topRight}>
               {signedIn ? (
-                <Link href="/network/cards" className={`${s.chip} ${pulse ? s.chipPulse : ""}`} aria-label="Your points">
+                <Link href="/network/cards" className={`${s.chip} ${pulse ? s.chipPulse : ""}`} aria-label="Your points" data-tour="points">
                   <span className={s.chipDot} />
                   {formatPoints(me?.balance ?? 0)} PTS
                 </Link>
               ) : (
-                <Link href={joinHref} className={s.joinBtn}>
+                <Link href={joinHref} className={s.joinBtn} data-tour="points">
                   Join free
                 </Link>
               )}
-              <button type="button" className={s.iconBtn} onClick={() => setGuideOpen(true)} aria-label="Open the guide">
+              <button type="button" className={s.iconBtn} onClick={openTour} aria-label="Take the tour" data-tour="help">
                 <CircleHelp aria-hidden />
               </button>
             </div>
@@ -142,21 +178,14 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
 
         <nav className={s.tabsBottom} aria-label="Network">
           {TABS.map(({ href, label, Icon, match }) => (
-            <Link key={href} href={href} className={`${s.tabB} ${match(pathname) ? s.tabBOn : ""}`}>
+            <Link key={href} href={href} className={`${s.tabB} ${match(pathname) ? s.tabBOn : ""}`} data-tour={`tab-${label.toLowerCase()}`}>
               <Icon aria-hidden />
               {label}
             </Link>
           ))}
         </nav>
 
-        {guideOpen ? (
-          <Guide
-            onClose={() => {
-              setGuideOpen(false);
-              guideDone();
-            }}
-          />
-        ) : null}
+        {guideOpen ? <Tour steps={tourSteps(signedIn)} onDone={tourDone} /> : null}
         {toast ? (
           <div className={s.toast} role="status">
             <i />

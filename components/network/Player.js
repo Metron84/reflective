@@ -56,6 +56,26 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
   const [answers, setAnswers] = useState({}); // question_id -> { choice, points, resolved, answer }
   const [active, setActive] = useState(null); // { q, mode: 'ask' | 'result' | 'already' | 'reveal' | 'join', data }
   const [earned, setEarned] = useState(0);
+  const [coach, setCoach] = useState(false);
+
+  // First film ever: point at the markers and explain the cards (Norman: show what is possible).
+  useEffect(() => {
+    let seen = true;
+    try {
+      seen = window.localStorage.getItem("trf-network-coach-v1") === "1";
+    } catch {}
+    if (!seen && questions.length) {
+      const id = requestAnimationFrame(() => setCoach(true));
+      return () => cancelAnimationFrame(id);
+    }
+  }, [questions.length]);
+
+  const coachDone = useCallback(() => {
+    setCoach(false);
+    try {
+      window.localStorage.setItem("trf-network-coach-v1", "1");
+    } catch {}
+  }, []);
 
   const member = me?.membership === "member";
   const sorted = useMemo(() => [...questions].sort((a, b) => a.at - b.at), [questions]);
@@ -307,6 +327,14 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
               );
             })}
           </div>
+          {coach && !active ? (
+            <div className={p.coach} role="note">
+              <b>New here?</b> Red dots are questions. They pop up as the film plays, or tap one to jump to it.
+              <button type="button" onClick={coachDone}>
+                Got it
+              </button>
+            </div>
+          ) : null}
           <div className={p.stripMeta}>
             <span>
               {clock(time)} / {clock(duration)}
@@ -328,8 +356,12 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
             active={active}
             answers={answers}
             joinHref={joinHref}
-            onAnswer={answer}
+            onAnswer={(q, i) => {
+              coachDone();
+              return answer(q, i);
+            }}
             onClose={() => setActive(null)}
+            coach={coach}
           />
         ) : (
           <IdleCard sorted={sorted} answers={answers} time={time} earned={earned} signedIn={signedIn} joinHref={joinHref} balance={me?.balance} />
@@ -386,7 +418,7 @@ function IdleCard({ sorted, answers, time, earned, signedIn, joinHref, balance }
   );
 }
 
-function QuestionCard({ active, answers, joinHref, onAnswer, onClose }) {
+function QuestionCard({ active, answers, joinHref, onAnswer, onClose, coach }) {
   const { q, mode, data } = active;
   const a = answers[q.id];
   const sponsored = q.kind === "sponsored";
@@ -414,6 +446,7 @@ function QuestionCard({ active, answers, joinHref, onAnswer, onClose }) {
       </div>
       {sponsored ? <div className={p.sponsor}>Presented by {SPONSOR_LABEL}</div> : null}
       <h2 className={p.qText}>{q.prompt}</h2>
+      {coach && mode === "ask" ? <p className={p.coachLine}>The film keeps playing. Tap your answer to score.</p> : null}
 
       {mode === "already" ? (
         <div className={p.already}>

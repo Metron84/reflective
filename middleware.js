@@ -6,7 +6,7 @@ import {
   authCookieNamesIn,
   duplicateAuthCookieNames,
 } from "@/lib/auth/stale-cookies";
-import { subdomainAction } from "@/lib/subdomains";
+import { appForSubdomain, subdomainAction } from "@/lib/subdomains";
 import { withAuthCookieDomain } from "@/lib/ultima/host";
 
 const PUBLIC_PATHS = [
@@ -163,9 +163,16 @@ export async function middleware(request) {
   let response = nextWithPath(request);
 
   const playApi = pathname === "/api/play" || pathname.startsWith("/api/play/");
+  // The TRF Network runs its own join step (name + clubs), so it never leaves for /welcome.
+  const networkApp =
+    pathname === "/network" ||
+    pathname.startsWith("/network/") ||
+    pathname.startsWith("/api/network/") ||
+    appForSubdomain(host)?.target === "/network";
   if (
     user &&
     !playApi &&
+    !networkApp &&
     !isPublicPath(pathname) &&
     pathname !== "/welcome" &&
     !pathname.startsWith("/api/auth")

@@ -50,9 +50,9 @@ export function ShowCard({ show }) {
   );
 }
 
-export function Rail({ title, sub, href, linkLabel = "See all", children }) {
+export function Rail({ id, title, sub, href, linkLabel = "See all", children, tour }) {
   return (
-    <section className={s.rail}>
+    <section className={`${s.rail} ${s.railAnchor}`} id={id} data-tour={tour}>
       <div className={s.railHead}>
         <div>
           <h2 className={s.railTitle}>{title}</h2>
