@@ -2,9 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Play } from "lucide-react";
 import { getAuthContext } from "@/lib/auth/session";
-import { filmsForClubs } from "@/lib/network/catalogue";
 import { NETWORK_JOIN_HREF } from "@/lib/network/links";
-import { getLibrary } from "@/lib/network/library";
+import { getLibrary, libraryFilmsForClubs } from "@/lib/network/library";
 import { youtubeThumbnailUrl } from "@/lib/films/youtube";
 import { FilmCard, GalleryCard, ReelCard, ShowCard, Rail, filmHref } from "@/components/network/Cards";
 import CategoryChips from "@/components/network/CategoryChips";
@@ -17,7 +16,7 @@ export default async function NetworkHome() {
   if (isSignedIn && profile && !profile.welcome_completed) redirect("/network/join");
   const cat = await getLibrary();
   const clubs = Array.isArray(profile?.clubs) ? profile.clubs : [];
-  const mine = filmsForClubs(clubs);
+  const mine = await libraryFilmsForClubs(clubs);
   const hero = mine.find((f) => f.game) ?? cat.hero;
   const firstClub = clubs.find((c) => mine.some((f) => f.clubs.includes(c)));
   const cats = [
