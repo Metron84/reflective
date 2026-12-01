@@ -33,6 +33,20 @@ export function ReelCard({ reel }) {
   );
 }
 
+export function InstagramCard({ post }) {
+  return (
+    <Link href={`/network/instagram?open=${post.id}`} className={s.reelCard}>
+      <div className={s.reelThumb}>
+        {post.poster ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={post.poster} alt="" loading="lazy" />
+        ) : null}
+        {post.title ? <span className={s.reelTitle}>{post.title}</span> : null}
+      </div>
+    </Link>
+  );
+}
+
 export function ShowCard({ show }) {
   const lead = show.films.find((f) => f.game) ?? show.films[0];
   return (

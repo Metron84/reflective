@@ -33,7 +33,9 @@ export default function ReelsFeed({ reels }) {
       {reels.map((reel) => (
         <section key={reel.slug} className={r.reel} data-slug={reel.slug}>
           <div className={r.frame}>
-            {playing === reel.slug ? (
+            {playing === reel.slug && reel.video ? (
+              <video className={r.iframe} src={reel.video} poster={reel.poster ?? undefined} autoPlay playsInline loop controls controlsList="nodownload" aria-label={reel.title} />
+            ) : playing === reel.slug ? (
               <iframe
                 className={r.iframe}
                 src={`https://www.youtube-nocookie.com/embed/${reel.youtubeId}?autoplay=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${reel.youtubeId}`}
@@ -45,11 +47,11 @@ export default function ReelsFeed({ reels }) {
               <button type="button" className={r.poster} onClick={() => setPlaying(reel.slug)} aria-label={`Play ${reel.title}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={youtubeVerticalThumbnailUrl(reel.youtubeId)}
+                  src={reel.poster ?? youtubeVerticalThumbnailUrl(reel.youtubeId)}
                   alt=""
                   loading="lazy"
                   onError={(e) => {
-                    e.currentTarget.src = youtubeThumbnailUrl(reel.youtubeId, "hqdefault");
+                    if (reel.youtubeId) e.currentTarget.src = youtubeThumbnailUrl(reel.youtubeId, "hqdefault");
                   }}
                 />
                 <span className={r.play}>
@@ -59,7 +61,7 @@ export default function ReelsFeed({ reels }) {
             )}
           </div>
           <div className={r.caption}>
-            <div className={s.eyebrow}>{reel.clubs.slice(0, 2).join(" · ") || "Reel"}</div>
+            <div className={s.eyebrow}>{reel.label ?? (reel.clubs.slice(0, 2).join(" · ") || "Reel")}</div>
             <h2 className={r.title}>{reel.title}</h2>
             {reel.full ? (
               <Link href={`/network/watch/${reel.full.slug}`} className={`${s.btn} ${s.btnRed} ${r.cta}`}>

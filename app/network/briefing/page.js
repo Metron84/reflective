@@ -211,6 +211,7 @@ export default function BriefingPage() {
               <li>Points and prizes run on our own player, within the rules.</li>
               <li>We own every viewing minute and answer.</li>
               <li>The player is already built into the network and ready for the files.</li>
+              <li>Every Instagram post imports on its own and plays here, with no Instagram branding.</li>
             </ul>
           </div>
         </div>

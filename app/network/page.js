@@ -4,8 +4,9 @@ import { Play } from "lucide-react";
 import { getAuthContext } from "@/lib/auth/session";
 import { filmsForClubs, getNetworkCatalogue } from "@/lib/network/catalogue";
 import { NETWORK_JOIN_HREF } from "@/lib/network/links";
+import { getInstagramPosts, instagramConfigured } from "@/lib/network/instagram";
 import { youtubeThumbnailUrl } from "@/lib/films/youtube";
-import { FilmCard, ReelCard, ShowCard, Rail, filmHref } from "@/components/network/Cards";
+import { FilmCard, InstagramCard, ReelCard, ShowCard, Rail, filmHref } from "@/components/network/Cards";
 import CategoryChips from "@/components/network/CategoryChips";
 import s from "@/components/network/network.module.css";
 
@@ -18,11 +19,13 @@ export default async function NetworkHome() {
   const clubs = Array.isArray(profile?.clubs) ? profile.clubs : [];
   const mine = filmsForClubs(clubs);
   const hero = mine.find((f) => f.game) ?? cat.hero;
+  const insta = instagramConfigured() ? (await getInstagramPosts()).slice(0, 18) : [];
   const firstClub = clubs.find((c) => mine.some((f) => f.clubs.includes(c)));
   const cats = [
     ...(mine.length ? [{ id: "for-you", label: "For you" }] : []),
     { id: "play-along", label: "Play along" },
     { id: "reels", label: "Reels" },
+    ...(insta.length ? [{ id: "instagram", label: "Instagram" }] : []),
     { id: "shows", label: "Shows" },
     { id: "latest", label: "Latest" },
     ...(cat.podcasts.length ? [{ id: "podcasts", label: "Podcasts" }] : []),
@@ -104,6 +107,14 @@ export default async function NetworkHome() {
             <ReelCard key={reel.slug} reel={reel} />
           ))}
         </Rail>
+
+        {insta.length ? (
+          <Rail id="instagram" title="Fresh from Instagram" sub="Every post, played right here." href="/network/instagram">
+            {insta.map((post) => (
+              <InstagramCard key={post.id} post={post} />
+            ))}
+          </Rail>
+        ) : null}
 
         <Rail id="shows" title="Shows" sub="Series from the network.">
           {cat.shows.map((show) => (
