@@ -32,6 +32,64 @@ function loadYouTube() {
   return ytPromise;
 }
 
+/**
+ * TRF's own player (Mux HLS) with the same calls the clock uses on YouTube,
+ * so questions, markers and watch credit work identically.
+ */
+async function createOwnPlayer(wrapper, playbackId, startAt, events) {
+  const video = document.createElement("video");
+  video.playsInline = true;
+  video.controls = true;
+  video.preload = "metadata";
+  video.poster = `https://image.mux.com/${playbackId}/thumbnail.webp?width=1280`;
+  video.setAttribute("aria-label", "Film");
+  wrapper.appendChild(video);
+  const src = `https://stream.mux.com/${playbackId}.m3u8`;
+  let hls = null;
+  if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    video.src = src;
+  } else {
+    const { default: Hls } = await import("hls.js");
+    if (Hls.isSupported()) {
+      hls = new Hls({ startPosition: startAt || -1 });
+      hls.loadSource(src);
+      hls.attachMedia(video);
+    } else {
+      video.src = src;
+    }
+  }
+  let state = -1;
+  const set = (s) => {
+    state = s;
+    events.onStateChange?.({ data: s });
+  };
+  video.addEventListener("loadedmetadata", () => {
+    if (startAt && Math.abs(video.currentTime - startAt) > 1) video.currentTime = startAt;
+    events.onReady?.({ target: api });
+  }, { once: true });
+  video.addEventListener("playing", () => set(1));
+  video.addEventListener("pause", () => {
+    if (!video.ended) set(2);
+  });
+  video.addEventListener("ended", () => set(0));
+  const api = {
+    playVideo: () => video.play()?.catch?.(() => {}),
+    pauseVideo: () => video.pause(),
+    seekTo: (t) => {
+      video.currentTime = t;
+    },
+    getCurrentTime: () => video.currentTime || 0,
+    getPlayerState: () => state,
+    getDuration: () => (Number.isFinite(video.duration) ? video.duration : 0),
+    destroy: () => {
+      hls?.destroy();
+      video.removeAttribute("src");
+      video.load();
+    },
+  };
+  return api;
+}
+
 function clock(sec) {
   const t = Math.max(0, Math.floor(sec || 0));
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
@@ -106,33 +164,41 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
   useEffect(() => {
     let destroyed = false;
     const wrapper = hostRef.current;
-    loadYouTube().then((YT) => {
-      if (destroyed || !wrapper) return;
-      // The iframe lives in a node React never renders, so unmounting stays clean.
-      const target = document.createElement("div");
-      wrapper.appendChild(target);
-      playerRef.current = new YT.Player(target, {
-        videoId: film.youtubeId,
-        host: "https://www.youtube-nocookie.com",
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start: Math.floor(startAt) || 0 },
-        events: {
-          onReady: (e) => {
-            setReady(true);
-            const d = e.target.getDuration?.();
-            if (d) setDuration(d);
-          },
-          onStateChange: (e) => {
-            const state = e.data;
-            setPlaying(state === 1);
-            if (state === 1) {
-              setStarted(true);
-              setEnded(false);
-            }
-            if (state === 0) setEnded(true);
-          },
-        },
+    const events = {
+      onReady: (e) => {
+        setReady(true);
+        const d = e.target.getDuration?.();
+        if (d) setDuration(d);
+      },
+      onStateChange: (e) => {
+        const state = e.data;
+        setPlaying(state === 1);
+        if (state === 1) {
+          setStarted(true);
+          setEnded(false);
+        }
+        if (state === 0) setEnded(true);
+      },
+    };
+    if (film.muxPlaybackId) {
+      createOwnPlayer(wrapper, film.muxPlaybackId, Math.floor(startAt) || 0, events).then((api) => {
+        if (destroyed) api.destroy();
+        else playerRef.current = api;
       });
-    });
+    } else {
+      loadYouTube().then((YT) => {
+        if (destroyed || !wrapper) return;
+        // The iframe lives in a node React never renders, so unmounting stays clean.
+        const target = document.createElement("div");
+        wrapper.appendChild(target);
+        playerRef.current = new YT.Player(target, {
+          videoId: film.youtubeId,
+          host: "https://www.youtube-nocookie.com",
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start: Math.floor(startAt) || 0 },
+          events,
+        });
+      });
+    }
     return () => {
       destroyed = true;
       try {
@@ -141,7 +207,7 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
       playerRef.current = null;
       if (wrapper) wrapper.innerHTML = "";
     };
-  }, [film.youtubeId, startAt]);
+  }, [film.youtubeId, film.muxPlaybackId, startAt]);
 
   const award = useCallback(
     (result, pts) => {
@@ -504,6 +570,9 @@ function QuestionCard({ active, answers, joinHref, onAnswer, onClose, coach }) {
                 ? `Correct. +${data.points}`
                 : "Not this time. The right answer is in green."}
         </p>
+      ) : null}
+      {(mode === "result" || mode === "reveal") && data?.points_off ? (
+        <p className={p.coachLine}>Points on this film switch on when it moves to the TRF player.</p>
       ) : null}
       {mode === "reveal" ? (
         <p className={p.verdict}>{data.correct ? `Called it. Bonus +${data.points}` : "Not this time. That's the result in green."}</p>
