@@ -82,7 +82,9 @@ export async function GET(request) {
       .maybeSingle();
 
     // The claim step runs first. It ends at /account, which sends first-timers to /welcome.
-    if (!profile?.welcome_completed && !next.startsWith("/auth/claim") && !next.startsWith("http")) {
+    // The TRF Network runs its own join step (name and clubs), so it skips /welcome.
+    const networkReturn = next === "/network" || next.startsWith("/network/");
+    if (!profile?.welcome_completed && !networkReturn && !next.startsWith("/auth/claim") && !next.startsWith("http")) {
       return finish(
         NextResponse.redirect(`${back}/welcome?next=${encodeURIComponent(next)}`),
       );
