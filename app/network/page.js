@@ -2,11 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Play } from "lucide-react";
 import { getAuthContext } from "@/lib/auth/session";
-import { filmsForClubs, getNetworkCatalogue } from "@/lib/network/catalogue";
+import { filmsForClubs } from "@/lib/network/catalogue";
 import { NETWORK_JOIN_HREF } from "@/lib/network/links";
-import { getInstagramPosts, instagramConfigured } from "@/lib/network/instagram";
+import { getLibrary } from "@/lib/network/library";
 import { youtubeThumbnailUrl } from "@/lib/films/youtube";
-import { FilmCard, InstagramCard, ReelCard, ShowCard, Rail, filmHref } from "@/components/network/Cards";
+import { FilmCard, GalleryCard, ReelCard, ShowCard, Rail, filmHref } from "@/components/network/Cards";
 import CategoryChips from "@/components/network/CategoryChips";
 import s from "@/components/network/network.module.css";
 
@@ -15,17 +15,16 @@ export const metadata = { title: { absolute: "TRF Network" } };
 export default async function NetworkHome() {
   const { isSignedIn, profile } = await getAuthContext();
   if (isSignedIn && profile && !profile.welcome_completed) redirect("/network/join");
-  const cat = getNetworkCatalogue();
+  const cat = await getLibrary();
   const clubs = Array.isArray(profile?.clubs) ? profile.clubs : [];
   const mine = filmsForClubs(clubs);
   const hero = mine.find((f) => f.game) ?? cat.hero;
-  const insta = instagramConfigured() ? (await getInstagramPosts()).slice(0, 18) : [];
   const firstClub = clubs.find((c) => mine.some((f) => f.clubs.includes(c)));
   const cats = [
     ...(mine.length ? [{ id: "for-you", label: "For you" }] : []),
     { id: "play-along", label: "Play along" },
     { id: "reels", label: "Reels" },
-    ...(insta.length ? [{ id: "instagram", label: "Instagram" }] : []),
+    ...(cat.gallery.length ? [{ id: "gallery", label: "Gallery" }] : []),
     { id: "shows", label: "Shows" },
     { id: "latest", label: "Latest" },
     ...(cat.podcasts.length ? [{ id: "podcasts", label: "Podcasts" }] : []),
@@ -102,16 +101,16 @@ export default async function NetworkHome() {
           ))}
         </Rail>
 
-        <Rail id="reels" title="Reels for you" sub="One tap from the full episode." href="/network/reels">
+        <Rail id="reels" title="Reels" sub="The newest first. One tap from the full episode." href="/network/reels">
           {cat.reels.slice(0, 16).map((reel) => (
             <ReelCard key={reel.slug} reel={reel} />
           ))}
         </Rail>
 
-        {insta.length ? (
-          <Rail id="instagram" title="Fresh from Instagram" sub="Every post, played right here." href="/network/instagram">
-            {insta.map((post) => (
-              <InstagramCard key={post.id} post={post} />
+        {cat.gallery.length ? (
+          <Rail id="gallery" title="Gallery" sub="Photos and albums from the fans." href="/network/gallery">
+            {cat.gallery.slice(0, 18).map((post) => (
+              <GalleryCard key={post.id} post={post} />
             ))}
           </Rail>
         ) : null}

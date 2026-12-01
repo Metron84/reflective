@@ -61,7 +61,7 @@ export default function ReelsFeed({ reels }) {
             )}
           </div>
           <div className={r.caption}>
-            <div className={s.eyebrow}>{reel.label ?? (reel.clubs.slice(0, 2).join(" · ") || "Reel")}</div>
+            <div className={s.eyebrow}>{reel.clubs.slice(0, 2).join(" · ") || "Reel"}</div>
             <h2 className={r.title}>{reel.title}</h2>
             {reel.full ? (
               <Link href={`/network/watch/${reel.full.slug}`} className={`${s.btn} ${s.btnRed} ${r.cta}`}>

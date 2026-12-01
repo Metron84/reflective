@@ -26,16 +26,16 @@ export function ReelCard({ reel }) {
     <Link href={`/network/reels?start=${reel.slug}`} className={s.reelCard}>
       <div className={s.reelThumb}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={youtubeVerticalThumbnailUrl(reel.youtubeId)} alt="" loading="lazy" />
+        <img src={reel.youtubeId ? youtubeVerticalThumbnailUrl(reel.youtubeId) : reel.poster} alt="" loading="lazy" />
         <span className={s.reelTitle}>{reel.title}</span>
       </div>
     </Link>
   );
 }
 
-export function InstagramCard({ post }) {
+export function GalleryCard({ post }) {
   return (
-    <Link href={`/network/instagram?open=${post.id}`} className={s.reelCard}>
+    <Link href={`/network/gallery?open=${post.id}`} className={s.reelCard}>
       <div className={s.reelThumb}>
         {post.poster ? (
           // eslint-disable-next-line @next/next/no-img-element

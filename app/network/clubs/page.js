@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getAuthContext } from "@/lib/auth/session";
-import { getNetworkCatalogue } from "@/lib/network/catalogue";
+import { getLibrary } from "@/lib/network/library";
 import c from "@/components/network/clubs.module.css";
 import s from "@/components/network/network.module.css";
 
@@ -8,7 +8,7 @@ export const metadata = { title: "Clubs" };
 
 export default async function ClubsPage() {
   const { isSignedIn, profile } = await getAuthContext();
-  const { clubs } = getNetworkCatalogue();
+  const { clubs } = await getLibrary();
   const mine = new Set((profile?.clubs ?? []).map((x) => x.toLowerCase()));
   const ordered = [...clubs.filter((x) => mine.has(x.name.toLowerCase())), ...clubs.filter((x) => !mine.has(x.name.toLowerCase()))];
   return (
@@ -30,7 +30,7 @@ export default async function ClubsPage() {
           <Link key={club.slug} href={`/network/clubs/${club.slug}`} className={`${c.tile} ${mine.has(club.name.toLowerCase()) ? c.mine : ""}`}>
             <span className={c.name}>{club.name}</span>
             <span className={c.count}>
-              {club.count} {club.count === 1 ? "film" : "films"}
+              {club.count} {club.count === 1 ? "post" : "posts"}
               {mine.has(club.name.toLowerCase()) ? " · Yours" : ""}
             </span>
           </Link>
