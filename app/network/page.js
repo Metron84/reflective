@@ -7,6 +7,8 @@ import { getLibrary, libraryFilmsForClubs } from "@/lib/network/library";
 import { youtubeThumbnailUrl } from "@/lib/films/youtube";
 import { FilmCard, GalleryCard, ReelCard, ShowCard, Rail, filmHref } from "@/components/network/Cards";
 import CategoryChips from "@/components/network/CategoryChips";
+import { EditRail, SpotlightBlock, WorldCupRail, ClubArchives } from "@/components/network/Edit";
+import { getEdit } from "@/lib/network/edit";
 import s from "@/components/network/network.module.css";
 
 export const metadata = { title: { absolute: "TRF Network" } };
@@ -15,12 +17,16 @@ export default async function NetworkHome() {
   const { isSignedIn, profile } = await getAuthContext();
   if (isSignedIn && profile && !profile.welcome_completed) redirect("/network/join");
   const cat = await getLibrary();
+  const edit = await getEdit();
   const clubs = Array.isArray(profile?.clubs) ? profile.clubs : [];
   const mine = await libraryFilmsForClubs(clubs);
   const hero = mine.find((f) => f.game) ?? cat.hero;
   const firstClub = clubs.find((c) => mine.some((f) => f.clubs.includes(c)));
   const cats = [
+    ...(edit.picks.length ? [{ id: "the-edit", label: "The Edit" }] : []),
     ...(mine.length ? [{ id: "for-you", label: "For you" }] : []),
+    ...(edit.worldCup.films.length ? [{ id: "world-cup", label: "World Cup 2026" }] : []),
+    { id: "club-archives", label: "Club archives" },
     { id: "play-along", label: "Play along" },
     ...cat.categories.filter((c) => c.films.length).map((c) => ({ id: c.id, label: c.label })),
     { id: "reels", label: "Reels" },
@@ -75,6 +81,8 @@ export default async function NetworkHome() {
 
       <div className={`${s.wrap} ${s.enter}`}>
         <CategoryChips items={cats} />
+        <EditRail edit={edit} />
+        <SpotlightBlock spotlight={edit.spotlight} />
         {mine.length ? (
           <Rail id="for-you" title={`Because you support ${firstClub ?? clubs[0]}`} sub="Your clubs, filmed in Dubai." href="/network/clubs">
             {mine.slice(0, 14).map((film) => (
@@ -92,6 +100,9 @@ export default async function NetworkHome() {
             </div>
           </section>
         ) : null}
+
+        <WorldCupRail worldCup={edit.worldCup} />
+        <ClubArchives clubs={edit.clubs} />
 
         <Rail id="play-along" tour="play-row" title="Play along" sub="Films with questions inside. Answer as you watch." href="/network/clubs">
           {cat.playable.map((film) => (

@@ -1,0 +1,77 @@
+/* The Monthly Edit (editorial, cream on navy, signed) and the Club Spotlight (labelled, paid). */
+.edit {
+  margin-top: 28px;
+  padding: 22px 0 6px;
+  border-top: 2px solid var(--cream);
+  border-bottom: 1px solid var(--line);
+}
+.editHead { max-width: 640px; }
+.editTitle { font-size: clamp(30px, 7vw, 52px); margin-top: 8px; }
+.editLine { margin-top: 10px; color: var(--muted); line-height: 1.5; max-width: 56ch; font-size: 15px; }
+.editHead + div { margin-top: 18px; }
+
+.pick { flex: 0 0 auto; position: relative; scroll-snap-align: start; display: flex; }
+.num {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--navy);
+  background: var(--cream);
+  padding: 4px 7px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 14px 0 12px;
+}
+.signName { font-family: var(--font-display); text-transform: uppercase; font-size: 15px; letter-spacing: 0.02em; }
+.signRole { font-size: 12px; color: var(--faint); flex: 1 1 auto; }
+
+.spot { margin-top: 26px; }
+.spotOpen {
+  padding: 20px 18px;
+  border: 1px dashed rgba(242, 237, 228, 0.35);
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(28, 37, 56, 0.6), rgba(16, 23, 37, 0.6));
+}
+.spotLabel {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cream);
+  border: 1px solid rgba(242, 237, 228, 0.45);
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+.spotTitle { font-size: clamp(24px, 5.5vw, 38px); margin-top: 12px; }
+
+.clubs { display: flex; flex-wrap: wrap; gap: 8px; }
+.club {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(242, 237, 228, 0.04);
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.club span { font-size: 11px; color: var(--faint); font-weight: 600; }
+.club:active { transform: scale(0.97); }
+
+.rules { margin-top: 18px; display: grid; gap: 10px; max-width: 640px; }
+.rule { padding: 14px 16px; border-left: 3px solid var(--red); background: rgba(242, 237, 228, 0.04); border-radius: 0 10px 10px 0; line-height: 1.45; font-size: 15px; }
