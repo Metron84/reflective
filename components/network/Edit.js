@@ -20,7 +20,7 @@ export function EditRail({ edit }) {
         {edit.picks.map((film, i) => (
           <div key={film.slug} className={e.pick}>
             <span className={e.num}>{String(i + 1).padStart(2, "0")}</span>
-            <FilmCard film={film} meta={film.clubs.slice(0, 2).join(" · ") || film.category} />
+            <FilmCard film={film} meta={(film.clubs ?? []).slice(0, 2).join(" · ") || film.category} />
           </div>
         ))}
       </div>
