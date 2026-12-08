@@ -612,7 +612,18 @@ function QuestionCard({ active, answers, signedIn, sponsor, guestPoints, onKeep,
         <span className={p.qKind}>{KIND_LABEL[q.kind]}</span>
         <span className={p.qPts}>{POINTS_LINE[q.kind]}</span>
       </div>
-      {sponsored && sponsor ? <div className={p.sponsor}>Presented by {sponsor.name}</div> : null}
+      {sponsored && sponsor ? (
+        <div className={p.sponsor}>
+          Presented by{" "}
+          {sponsor.url ? (
+            <a href={sponsor.url} target="_blank" rel="noopener sponsored" className={p.sponsorLink}>
+              {sponsor.name}
+            </a>
+          ) : (
+            sponsor.name
+          )}
+        </div>
+      ) : null}
       <h2 className={p.qText}>{q.prompt}</h2>
 
       {mode === "already" ? (

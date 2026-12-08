@@ -149,3 +149,4 @@
 
 .clubsLine { margin-top: 6px; font-size: 13px; font-weight: 600; color: rgba(242, 237, 228, 0.6); }
 .idleSub { margin-top: 10px; font-size: 14px; line-height: 1.45; color: rgba(242, 237, 228, 0.65); }
+.sponsorLink { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
