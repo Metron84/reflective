@@ -10,6 +10,7 @@ import st from "@/components/network/store.module.css";
 import s from "@/components/network/network.module.css";
 
 function Art({ kind }) {
+  if (!kind) return <span className={st.soonArt}>Coming soon</span>;
   const Render = ART[kind] ?? ART.gift;
   return <Render />;
 }
@@ -32,8 +33,10 @@ export default function Store({ items }) {
   const [reserving, setReserving] = useState(false);
   const balance = me?.balance ?? 0;
   const membership = me?.membership ?? "free";
-  const featured = [...items].sort((a, b) => b.cost - a.cost)[0];
-  const rest = items.filter((i) => i !== featured);
+  // Panel R16: lead with the nearest reward, not the furthest one.
+  const open = items.filter((i) => !i.soon).sort((a, b) => a.cost - b.cost);
+  const featured = signedIn ? open.find((i) => i.cost > balance) ?? open[open.length - 1] : open[0];
+  const rest = items.filter((i) => i !== featured).sort((a, b) => Number(Boolean(a.soon)) - Number(Boolean(b.soon)) || a.cost - b.cost);
 
   async function redeem() {
     if (!pick) return;
@@ -78,11 +81,7 @@ export default function Store({ items }) {
           <Link href="/network" className={`${s.btn} ${s.btnGhost} ${st.balBtn}`}>
             Earn more
           </Link>
-        ) : (
-          <Link href={joinHref} className={`${s.btn} ${s.btnRed} ${st.balBtn}`}>
-            Join free
-          </Link>
-        )}
+        ) : null}
       </div>
 
       {featured ? (
@@ -94,7 +93,7 @@ export default function Store({ items }) {
             </div>
           </div>
           <div className={st.featureBody}>
-            <span className={`${s.badge} ${s.badgeGold}`}>Top prize</span>
+            <span className={`${s.badge} ${s.badgeGold}`}>{signedIn && balance >= featured.cost ? "Ready to redeem" : "Your next reward"}</span>
             <h2 className={`${s.display} ${st.featureName}`}>{featured.name}</h2>
             <p className={st.line}>{featured.line}</p>
             <div className={st.featureCost}>{formatPoints(featured.cost)} pts</div>
@@ -112,7 +111,7 @@ export default function Store({ items }) {
               </>
             ) : (
               <Link href={joinHref} className={`${s.btn} ${s.btnRed}`}>
-                Join and start earning
+                Join free to start earning
               </Link>
             )}
           </div>
@@ -133,10 +132,12 @@ export default function Store({ items }) {
               <div className={st.body}>
                 <div className={st.name}>{item.name}</div>
                 <div className={st.line}>{item.line}</div>
-                {signedIn ? <Progress balance={balance} cost={item.cost} /> : null}
+                {signedIn && !item.soon ? <Progress balance={balance} cost={item.cost} /> : null}
                 <div className={st.foot}>
                   <span className={st.cost}>{formatPoints(item.cost)} pts</span>
-                  {signedIn ? (
+                  {item.soon ? (
+                    <span className={`${s.btn} ${s.btnGhost} ${st.redeem} ${st.soonBtn}`}>Coming soon</span>
+                  ) : signedIn ? (
                     <button type="button" className={`${s.btn} ${affordable ? s.btnRed : s.btnGhost} ${st.redeem}`} onClick={() => setPick(item)} disabled={!affordable}>
                       {affordable ? "Redeem" : `${formatPoints(item.cost - balance)} to go`}
                     </button>

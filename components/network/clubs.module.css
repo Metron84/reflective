@@ -10,3 +10,11 @@
 @media (min-width: 560px) { .films { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 980px) { .films { grid-template-columns: repeat(3, 1fr); } }
 .films > a { width: auto; }
+
+/* Panel R13: a fan face on every club tile */
+.tileStill { position: relative; overflow: hidden; min-height: 150px; justify-content: flex-end; gap: 4px; background: #0a111f; }
+.still { position: absolute; inset: 0; background: linear-gradient(100deg, #141c2c 30%, #1e283c 50%, #141c2c 70%); }
+.still img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tileStill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 17, 31, 0.95), rgba(10, 17, 31, 0.15) 70%); }
+.tileStill .name, .tileStill .count { position: relative; z-index: 1; }
+.tileStill .count { color: rgba(242, 237, 228, 0.75); min-height: 1em; }

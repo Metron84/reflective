@@ -23,11 +23,9 @@ export default async function EditPage() {
       <EditRail edit={edit} />
       <SpotlightBlock spotlight={edit.spotlight} />
       <div className={s.heroBtns} style={{ marginBottom: 30 }}>
-        {edit.spotlight ? (
-          <a href={SPOTLIGHT_CONTACT} className={`${s.btn} ${s.btnGhost}`}>
-            Ask about the Spotlight
-          </a>
-        ) : null}
+        <a href={SPOTLIGHT_CONTACT} className={`${s.btn} ${s.btnGhost}`}>
+          {edit.spotlight ? "Ask about the Spotlight" : "Put your club in the Spotlight"}
+        </a>
         <Link href="/network/world-cup" className={`${s.btn} ${s.btnGhost}`}>
           World Cup 2026 in Dubai
         </Link>

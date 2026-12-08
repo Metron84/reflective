@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Play } from "lucide-react";
 import { getAuthContext } from "@/lib/auth/session";
-import { NETWORK_JOIN_HREF } from "@/lib/network/links";
 import { getLibrary, libraryFilmsForClubs } from "@/lib/network/library";
 import { youtubeThumbnailUrl } from "@/lib/films/youtube";
 import { FilmCard, GalleryCard, ReelCard, ShowCard, Rail, filmHref } from "@/components/network/Cards";
@@ -22,13 +21,25 @@ export default async function NetworkHome() {
   const mine = await libraryFilmsForClubs(clubs);
   const hero = mine.find((f) => f.game) ?? cat.hero;
   const firstClub = clubs.find((c) => mine.some((f) => f.clubs.includes(c)));
+  // Panel R4: a film appears once on Home, in the first rail that holds it.
+  const seen = new Set(edit.picks.map((f) => f.slug));
+  const take = (list, n) => {
+    const out = [];
+    for (const f of list) {
+      if (out.length >= n) break;
+      if (seen.has(f.slug)) continue;
+      seen.add(f.slug);
+      out.push(f);
+    }
+    return out;
+  };
   const cats = [
-    ...(edit.picks.length ? [{ id: "the-edit", label: "The Edit" }] : []),
+    edit.picks.length ? { id: "the-edit", label: "The Edit" } : { id: "new", label: "New" },
     ...(mine.length ? [{ id: "for-you", label: "For you" }] : []),
     ...(edit.worldCup.films.length ? [{ id: "world-cup", label: "World Cup 2026" }] : []),
     { id: "club-archives", label: "Club archives" },
     { id: "play-along", label: "Play along" },
-    ...cat.categories.filter((c) => c.films.length).map((c) => ({ id: c.id, label: c.label })),
+    ...cat.categories.filter((c) => c.films.length >= 3).map((c) => ({ id: c.id, label: c.label })),
     { id: "reels", label: "Reels" },
     ...(cat.gallery.length ? [{ id: "gallery", label: "Gallery" }] : []),
     { id: "shows", label: "Shows" },
@@ -60,18 +71,14 @@ export default async function NetworkHome() {
             </>
           ) : (
             <>
-              <div className={s.eyebrow}>The TRF Network</div>
-              <h1 className={`${s.display} ${s.heroTitle}`}>The final whistle goes. The football doesn&apos;t stop.</h1>
+              {/* Panel R3 + R12: TRF's own line, and one thing to do. Joining is asked for when you score. */}
+              <div className={s.eyebrow}>The network that films the fans</div>
+              <h1 className={`${s.display} ${s.heroTitle}`}>Football is nothing without the fans.</h1>
               <div className={s.heroRule} />
-              <p className={s.heroLine}>
-                The fan network for the gap between games. Watch the fans, answer as you go, earn points and spend them.
-              </p>
+              <p className={s.heroLine}>Watch the fans. Answer as you go.</p>
               <div className={s.heroBtns}>
-                <Link href={NETWORK_JOIN_HREF} className={`${s.btn} ${s.btnRed}`}>
-                  Join the network free
-                </Link>
-                <Link href={filmHref(hero)} className={`${s.btn} ${s.btnGhost}`} data-tour="hero-cta">
-                  <Play aria-hidden /> Watch first
+                <Link href={filmHref(hero)} className={`${s.btn} ${s.btnRed} ${s.heroWatch}`} data-tour="hero-cta">
+                  <Play aria-hidden /> Watch now
                 </Link>
               </div>
             </>
@@ -81,11 +88,18 @@ export default async function NetworkHome() {
 
       <div className={`${s.wrap} ${s.enter}`}>
         <CategoryChips items={cats} />
-        <EditRail edit={edit} />
-        <SpotlightBlock spotlight={edit.spotlight} />
+        {edit.picks.length ? (
+          <EditRail edit={edit} />
+        ) : (
+          <Rail id="new" title="New on the network" sub="The latest films, newest first." href="/network/c/documentaries">
+            {take(cat.longForm, 14).map((film) => (
+              <FilmCard key={film.slug} film={film} />
+            ))}
+          </Rail>
+        )}
         {mine.length ? (
           <Rail id="for-you" title={`Because you support ${firstClub ?? clubs[0]}`} sub="Your clubs, filmed in Dubai." href="/network/clubs">
-            {mine.slice(0, 14).map((film) => (
+            {take(mine, 14).map((film) => (
               <FilmCard key={film.slug} film={film} />
             ))}
           </Rail>
@@ -101,20 +115,23 @@ export default async function NetworkHome() {
           </section>
         ) : null}
 
-        <WorldCupRail worldCup={edit.worldCup} />
+        <WorldCupRail worldCup={{ ...edit.worldCup, total: edit.worldCup.films.length, films: take(edit.worldCup.films, 14) }} />
+        {/* Panel R2: the Spotlight shows only when a club has bought it, and never first. */}
+        <SpotlightBlock spotlight={edit.spotlight} />
         <ClubArchives clubs={edit.clubs} />
 
         <Rail id="play-along" tour="play-row" title="Play along" sub="Films with questions inside. Answer as you watch." href="/network/clubs">
-          {cat.playable.map((film) => (
+          {take(cat.playable, 20).map((film) => (
             <FilmCard key={film.slug} film={film} />
           ))}
         </Rail>
 
         {cat.categories
-          .filter((c) => c.films.length)
+          .map((c) => ({ ...c, rail: take(c.films, 14) }))
+          .filter((c) => c.rail.length >= 3)
           .map((c) => (
             <Rail key={c.id} id={c.id} title={c.label} sub={c.line} href={`/network/c/${c.id}`}>
-              {c.films.slice(0, 14).map((film) => (
+              {c.rail.map((film) => (
                 <FilmCard key={film.slug} film={film} meta={c.id === "podcasts" ? "Podcast" : undefined} />
               ))}
             </Rail>

@@ -217,12 +217,10 @@
 .chip { background: rgba(20, 28, 44, 0.8); box-shadow: 0 0 0 1px rgba(214, 170, 70, 0.25) inset; }
 .chipDot { box-shadow: 0 0 10px #d6aa46; }
 
-/* hero: slow push-in plus the TRF reflection sweep */
+/* hero: a slow push-in on the footage. No added light sweep (panel R10: the fans are the motion). */
 .heroBg { animation: kenburns 22s ease-in-out infinite alternate; }
 @keyframes kenburns { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.14) translate3d(-2%, -1.5%, 0); } }
 .heroBg::after { background: linear-gradient(180deg, rgba(10,17,31,0.15) 0%, rgba(10,17,31,0.45) 40%, rgba(10,17,31,0.96) 92%), radial-gradient(80% 70% at 30% 40%, transparent 40%, rgba(5, 8, 15, 0.6)); }
-.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(242, 237, 228, 0.07) 48%, transparent 60%); background-size: 250% 100%; animation: sweep 7s ease-in-out infinite; }
-@keyframes sweep { 0% { background-position: 120% 0; } 60%, 100% { background-position: -40% 0; } }
 .heroTitle { text-shadow: 0 6px 30px rgba(0, 0, 0, 0.45); }
 .heroRule { width: 56px; height: 4px; background: #d8232a; border-radius: 2px; margin-top: 4px; box-shadow: 0 0 18px rgba(216, 35, 42, 0.7); }
 
@@ -257,5 +255,34 @@
 .railAnchor { scroll-margin-top: calc(120px + env(safe-area-inset-top)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroBg, .hero::after, .enter { animation: none; }
+  .heroBg, .enter { animation: none; }
 }
+
+/* ===== Panel changes, 8 Dec 2026 ===== */
+
+/* R5: a solid tab bar. Nothing shows through it, and pages clear it. */
+.tabsBottom { background: #0a111f; backdrop-filter: none; -webkit-backdrop-filter: none; border-top: 1px solid rgba(242, 237, 228, 0.1); }
+.app { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) { .app { padding-bottom: 0; } }
+
+/* R3: the header asks quietly. One red action per screen. */
+.signIn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 4px; background: none; border: 0; color: rgba(242, 237, 228, 0.86); font-family: inherit; font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.signIn:hover { color: #f2ede4; }
+
+/* R7: keep your points */
+.keepSheet { border-top: 1px solid rgba(214, 170, 70, 0.4); }
+.keepBig { font-size: 52px; color: #d6aa46; line-height: 0.9; }
+.keepLine { font-size: 24px; margin-top: 4px; }
+.keepLater { display: block; width: 100%; margin-top: 12px; padding: 10px; background: none; border: 0; color: rgba(242, 237, 228, 0.6); font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+
+/* R4: a tile never shows empty. While an image loads, a soft shimmer; if it fails, a second source. */
+.thumb, .reelThumb { background: linear-gradient(100deg, #141c2c 30%, #1e283c 50%, #141c2c 70%); background-size: 220% 100%; animation: shimmer 1.6s ease-in-out infinite; }
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .thumb, .reelThumb { animation: none; } }
+
+/* R14: back to Home from a film */
+.backHome { display: inline-flex; align-items: center; gap: 6px; padding: 12px 0 4px; font-size: 13.5px; font-weight: 600; color: rgba(242, 237, 228, 0.72); text-decoration: none; }
+.backHome:hover { color: #f2ede4; }
+.backHome svg { width: 16px; height: 16px; }
+@media (max-width: 699px) { .heroWatch { width: 100%; justify-content: center; } }
+.hero .eyebrow, .heroTitle, .heroLine { text-shadow: 0 2px 14px rgba(10, 17, 31, 0.75); }

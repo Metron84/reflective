@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { youtubeThumbnailUrl, youtubeVerticalThumbnailUrl } from "@/lib/films/youtube";
+import Thumb from "@/components/network/Thumb";
+import { cleanTitle } from "@/lib/network/title";
 import s from "@/components/network/network.module.css";
 
 export function filmHref(film) {
@@ -10,8 +12,7 @@ export function FilmCard({ film, meta }) {
   return (
     <Link href={filmHref(film)} className={s.card}>
       <div className={s.thumb}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={youtubeThumbnailUrl(film.youtubeId, "hqdefault")} alt="" loading="lazy" />
+        <Thumb sources={[youtubeThumbnailUrl(film.youtubeId, "hqdefault"), youtubeThumbnailUrl(film.youtubeId, "mqdefault")]} />
         {film.length ? <span className={s.thumbLen}>{film.length}</span> : null}
         {film.game ? <span className={`${s.badge} ${s.badgeRed} ${s.thumbGame}`}>Play along</span> : null}
       </div>
@@ -25,22 +26,25 @@ export function ReelCard({ reel }) {
   return (
     <Link href={`/network/reels?start=${reel.slug}`} className={s.reelCard}>
       <div className={s.reelThumb}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={reel.youtubeId ? youtubeVerticalThumbnailUrl(reel.youtubeId) : reel.poster} alt="" loading="lazy" />
-        <span className={s.reelTitle}>{reel.title}</span>
+        <Thumb
+          sources={
+            reel.youtubeId
+              ? [youtubeVerticalThumbnailUrl(reel.youtubeId), youtubeThumbnailUrl(reel.youtubeId, "hqdefault")]
+              : [reel.poster]
+          }
+        />
+        <span className={s.reelTitle}>{cleanTitle(reel.title)}</span>
       </div>
     </Link>
   );
 }
 
 export function GalleryCard({ post }) {
+  if (!post.poster) return null;
   return (
     <Link href={`/network/gallery?open=${post.id}`} className={s.reelCard}>
       <div className={s.reelThumb}>
-        {post.poster ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.poster} alt="" loading="lazy" />
-        ) : null}
+        <Thumb sources={[post.poster]} />
         {post.title ? <span className={s.reelTitle}>{post.title}</span> : null}
       </div>
     </Link>
@@ -52,8 +56,7 @@ export function ShowCard({ show }) {
   return (
     <Link href={filmHref(lead)} className={s.showCard}>
       <div className={s.thumb}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={youtubeThumbnailUrl(lead.youtubeId, "hqdefault")} alt="" loading="lazy" />
+        <Thumb sources={[youtubeThumbnailUrl(lead.youtubeId, "hqdefault"), youtubeThumbnailUrl(lead.youtubeId, "mqdefault")]} />
         <span className={s.thumbLen}>{show.films.length} {show.films.length === 1 ? "film" : "films"}</span>
       </div>
       <div className={s.showBody}>

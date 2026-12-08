@@ -16,3 +16,4 @@
 .link span { font-size: 13px; color: rgba(242, 237, 228, 0.7); flex: 1; }
 .link em { font-style: normal; font-size: 12px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; color: #ff6b70; }
 .link em svg { width: 14px; height: 14px; }
+.soon { margin-top: 6px; font-size: 13px; color: rgba(242, 237, 228, 0.6); }

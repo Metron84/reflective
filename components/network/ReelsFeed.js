@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Play, ArrowRight } from "lucide-react";
 import { youtubeVerticalThumbnailUrl, youtubeThumbnailUrl } from "@/lib/films/youtube";
 import r from "@/components/network/reels.module.css";
+import { cleanTitle } from "@/lib/network/title";
 import s from "@/components/network/network.module.css";
 
 /** Vertical feed. One reel plays at a time; the full episode is one tap away. */
@@ -62,10 +63,11 @@ export default function ReelsFeed({ reels }) {
           </div>
           <div className={r.caption}>
             <div className={s.eyebrow}>{reel.clubs.slice(0, 2).join(" · ") || "Reel"}</div>
-            <h2 className={r.title}>{reel.title}</h2>
+            <h2 className={r.title}>{cleanTitle(reel.title)}</h2>
             {reel.full ? (
               <Link href={`/network/watch/${reel.full.slug}`} className={`${s.btn} ${s.btnRed} ${r.cta}`}>
-                Watch the full episode <ArrowRight aria-hidden />
+                {/* Panel R17: a specific promise, with the film's length. */}
+                Watch the full film{reel.full.seconds ? ` · ${Math.floor(reel.full.seconds / 60)}:${String(Math.floor(reel.full.seconds % 60)).padStart(2, "0")}` : ""} <ArrowRight aria-hidden />
               </Link>
             ) : (
               <Link href="/network" className={`${s.btn} ${s.btnGhost} ${r.cta}`}>

@@ -88,12 +88,14 @@ function EventCard({ event, booking, signedIn, joinHref, myClubs, onBook }) {
     <article className={l.event}>
       <div className={l.eventMain}>
         <div className={l.tags}>
-          <span className={`${s.badge} ${s.badgeRed}`}>{event.date ?? "Date to be announced"}</span>
+          {event.date ? <span className={`${s.badge} ${s.badgeRed}`}>{event.date}</span> : null}
           {event.filmed ? <span className={s.badge}>Filmed for the network</span> : null}
         </div>
         <h2 className={`${s.display} ${l.eventTitle}`}>{event.title}</h2>
         <p className={s.pageLine}>{event.line}</p>
         <p className={l.venue}>{event.venue}</p>
+        {/* Panel R19: no red "to be announced" badge. The open date is a small line, with what to do now. */}
+        {!event.date ? <p className={l.soon}>The next night is being set now. Register and you hear the date first.</p> : null}
         <div className={l.clubs}>
           {event.clubs.map((c) => (
             <span key={c}>{c}</span>

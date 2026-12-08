@@ -22,7 +22,7 @@ export default async function ClubPage({ params }) {
   const counts = [
     films.length ? `${films.length} ${films.length === 1 ? "film" : "films"}` : null,
     clips.length ? `${clips.length} ${clips.length === 1 ? "reel" : "reels"}` : null,
-    photos.length ? `${photos.length} ${photos.length === 1 ? "photo post" : "photo posts"}` : null,
+    photos.length ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"}` : null,
   ].filter(Boolean);
   return (
     <div className={s.wrap}>

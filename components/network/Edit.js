@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { FilmCard, ReelCard, Rail } from "@/components/network/Cards";
-import { SPOTLIGHT_CONTACT } from "@/lib/network/edit";
 import s from "@/components/network/network.module.css";
 import e from "@/components/network/edit.module.css";
 
@@ -54,23 +53,8 @@ export function SpotlightBlock({ spotlight }) {
       </section>
     );
   }
-  return (
-    <section className={`${e.spot} ${e.spotOpen} ${s.railAnchor}`} id="spotlight">
-      <div className={e.spotLabel}>Club Spotlight · Paid partnership</div>
-      <h2 className={`${s.display} ${e.spotTitle}`}>One club. One month. Next to the Edit.</h2>
-      <p className={e.editLine}>
-        Your supporters club gets a film on your fans, reels cut from it, and play-along questions about your club. Always labelled. Never inside the Edit.
-      </p>
-      <div className={s.heroBtns}>
-        <a href={SPOTLIGHT_CONTACT} className={`${s.btn} ${s.btnRed}`}>
-          Put your club in the Spotlight
-        </a>
-        <Link href="/network/edit" className={`${s.btn} ${s.btnGhost}`}>
-          How it works
-        </Link>
-      </div>
-    </section>
-  );
+  // Unsold: nothing on Home. The offer to clubs lives on the Edit page, where partners look for it.
+  return null;
 }
 
 export function WorldCupRail({ worldCup }) {
@@ -79,10 +63,10 @@ export function WorldCupRail({ worldCup }) {
     <Rail
       id="world-cup"
       title="World Cup 2026 in Dubai"
-      sub={`Every nation, one city. ${worldCup.films.length} films.`}
+      sub={`Every nation, one city. ${worldCup.total ?? worldCup.films.length} films.`}
       href="/network/world-cup"
     >
-      {worldCup.films.slice(0, 14).map((film) => (
+      {worldCup.films.map((film) => (
         <FilmCard key={film.slug} film={film} />
       ))}
     </Rail>
@@ -106,7 +90,7 @@ export function ClubArchives({ clubs }) {
         {clubs.slice(0, 12).map((club) => (
           <Link key={club.slug} href={`/network/clubs/${club.slug}`} className={e.club}>
             {club.name}
-            <span>{club.count}</span>
+            {club.count >= 10 ? <span>{club.count}</span> : null}
           </Link>
         ))}
       </div>
