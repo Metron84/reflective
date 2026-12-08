@@ -18,17 +18,18 @@ function GoogleMark() {
   );
 }
 
-/** Joining without leaving the network: Google in one tap, or an email link that lands back here. */
-export default function JoinSignIn({ posters = [], googleEnabled, initialError = null }) {
+/** Where a sign-in lands: the join step, then back to `then` (the film a guest was watching). */
+function callbackUrl(then) {
+  const next = encodeURIComponent(then ? `/network/join?then=${encodeURIComponent(then)}` : "/network/join");
+  return `${window.location.origin}/auth/callback?next=${next}&host=${encodeURIComponent(window.location.host)}`;
+}
+
+/** Google in one tap, or an email link. Used on the Join page and in the keep-your-points sheet. */
+export function SignInBox({ googleEnabled, then = null, initialError = null, emailNote = "Open it on this phone and you'll land straight back here." }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(initialError);
-
-  const callback = () => {
-    const next = encodeURIComponent("/network/join");
-    return `${window.location.origin}/auth/callback?next=${next}&host=${encodeURIComponent(window.location.host)}`;
-  };
 
   async function google() {
     setError(null);
@@ -38,7 +39,7 @@ export default function JoinSignIn({ posters = [], googleEnabled, initialError =
       setPending(false);
       return setError("Joining isn't available right now.");
     }
-    const { error: authError } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback() } });
+    const { error: authError } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callbackUrl(then) } });
     if (authError) {
       setPending(false);
       setError("Google isn't available right now. Use your email instead.");
@@ -56,12 +57,69 @@ export default function JoinSignIn({ posters = [], googleEnabled, initialError =
       setPending(false);
       return setError("Joining isn't available right now.");
     }
-    const { error: authError } = await supabase.auth.signInWithOtp({ email: value, options: { emailRedirectTo: callback() } });
+    const { error: authError } = await supabase.auth.signInWithOtp({ email: value, options: { emailRedirectTo: callbackUrl(then) } });
     setPending(false);
     if (authError) return setError("That email didn't go through. Try again.");
     setSent(true);
   }
 
+  if (sent) {
+    return (
+      <div className={`${s.glass} ${j.sent}`} role="status">
+        <Mail aria-hidden />
+        <div>
+          <b>Check your email</b>
+          <span>
+            We sent a link to {email.trim()}. {emailNote}
+          </span>
+          <button type="button" className={j.textBtn} onClick={() => setSent(false)}>
+            Use a different email
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`${s.glass} ${j.box}`}>
+      {googleEnabled ? (
+        <>
+          <button type="button" className={j.google} onClick={google} disabled={pending}>
+            <GoogleMark /> Continue with Google
+          </button>
+          <div className={j.or}>
+            <span>or</span>
+          </div>
+        </>
+      ) : null}
+      <form onSubmit={sendLink} noValidate>
+        <label className={s.field}>
+          <span>Your email</span>
+          <input
+            className={s.input}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setError(null);
+            }}
+            placeholder="you@email.com"
+          />
+        </label>
+        <button type="submit" className={`${s.btn} ${s.btnRed} ${s.btnBlock}`} disabled={pending}>
+          {pending ? "Sending" : "Email me a link"} <ArrowRight aria-hidden />
+        </button>
+      </form>
+      {error ? <p className={s.err} role="alert">{error}</p> : null}
+      <p className={j.fine}>No password. Same account as thereflectivefootball.com.</p>
+    </div>
+  );
+}
+
+/** Joining without leaving the network: Google in one tap, or an email link that lands back here. */
+export default function JoinSignIn({ posters = [], googleEnabled, initialError = null, then = null }) {
   return (
     <div className={j.signin}>
       <div className={j.mosaic} aria-hidden>
@@ -79,56 +137,7 @@ export default function JoinSignIn({ posters = [], googleEnabled, initialError =
         <div className={s.eyebrow}>Free to join</div>
         <h1 className={`${s.display} ${j.signinTitle}`}>Join the TRF Network</h1>
         <p className={s.pageLine}>Watch the fans, answer as you go, earn points and spend them. It takes a minute.</p>
-
-        {sent ? (
-          <div className={`${s.glass} ${j.sent}`} role="status">
-            <Mail aria-hidden />
-            <div>
-              <b>Check your email</b>
-              <span>
-                We sent a link to {email.trim()}. Open it on this phone and you&apos;ll land straight back here.
-              </span>
-              <button type="button" className={j.textBtn} onClick={() => setSent(false)}>
-                Use a different email
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className={`${s.glass} ${j.box}`}>
-            {googleEnabled ? (
-              <>
-                <button type="button" className={j.google} onClick={google} disabled={pending}>
-                  <GoogleMark /> Continue with Google
-                </button>
-                <div className={j.or}>
-                  <span>or</span>
-                </div>
-              </>
-            ) : null}
-            <form onSubmit={sendLink} noValidate>
-              <label className={s.field}>
-                <span>Your email</span>
-                <input
-                  className={s.input}
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setError(null);
-                  }}
-                  placeholder="you@email.com"
-                />
-              </label>
-              <button type="submit" className={`${s.btn} ${s.btnRed} ${s.btnBlock}`} disabled={pending}>
-                {pending ? "Sending" : "Email me a link"} <ArrowRight aria-hidden />
-              </button>
-            </form>
-            {error ? <p className={s.err} role="alert">{error}</p> : null}
-            <p className={j.fine}>No password. Same account as thereflectivefootball.com.</p>
-          </div>
-        )}
+        <SignInBox googleEnabled={googleEnabled} then={then} initialError={initialError} />
       </div>
     </div>
   );

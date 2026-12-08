@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Play, Share2, Check, Lock } from "lucide-react";
 import { useNetwork } from "@/components/network/NetworkShell";
-import { KIND_LABEL, SPONSOR_LABEL, formatPoints } from "@/lib/network/points";
+import { KIND_LABEL, formatPoints, sponsorFor } from "@/lib/network/points";
 import { youtubeThumbnailUrl } from "@/lib/films/youtube";
 import p from "@/components/network/player.module.css";
 import s from "@/components/network/network.module.css";
 
 const SHOW_FOR = 25; // seconds a question stays up (Csikszentmihalyi: never crowd the film)
-const PREROLL = 5;
+const PREROLL = 3; // panel R1: the sponsor's name, three seconds at most
+const NEXT_IN = 10; // panel R9: the next film starts on its own after ten seconds
 
 let ytPromise;
 function loadYouTube() {
@@ -96,7 +98,8 @@ function clock(sec) {
 }
 
 export default function Player({ film, questions, startAt = 0, nextFilms = [] }) {
-  const { signedIn, supabase, me, joinHref, notify, applyResult } = useNetwork();
+  const { signedIn, supabase, me, notify, applyResult, guest, guestPoints, addGuestAnswer, openKeep, claimTick } = useNetwork();
+  const sponsor = sponsorFor(film.slug);
   const hostRef = useRef(null);
   const playerRef = useRef(null);
   const lastT = useRef(null);
@@ -115,6 +118,7 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
   const [active, setActive] = useState(null); // { q, mode: 'ask' | 'result' | 'already' | 'reveal' | 'join', data }
   const [earned, setEarned] = useState(0);
   const [coach, setCoach] = useState(false);
+  const [flash, setFlash] = useState(null); // a short verdict shown inside the picture after answering
 
   // First film ever: point at the markers and explain the cards (Norman: show what is possible).
   useEffect(() => {
@@ -151,14 +155,23 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
     return () => {
       cancelled = true;
     };
-  }, [supabase, film.slug]);
+  }, [supabase, film.slug, claimTick]);
 
-  // Pre-roll: five seconds from the season sponsor, for everyone who is not a paying member.
+  // A guest's answers in this film, so the markers show what they already answered.
   useEffect(() => {
-    if (member || started || preroll <= 0) return;
+    if (signedIn) return;
+    const map = {};
+    for (const g of guest ?? []) if (g.film === film.slug) map[g.question] = { choice: g.choice, points: g.points, resolved: g.kind !== "prediction", answer: g.answer, guest: true };
+    const id = requestAnimationFrame(() => setAnswers(map));
+    return () => cancelAnimationFrame(id);
+  }, [signedIn, guest, film.slug]);
+
+  // Pre-roll: the film's sponsor, by name, for everyone who is not a paying member. No sponsor, no pre-roll.
+  useEffect(() => {
+    if (!sponsor || member || started || preroll <= 0) return;
     const id = setTimeout(() => setPreroll((n) => n - 1), 1000);
     return () => clearTimeout(id);
-  }, [member, started, preroll]);
+  }, [sponsor, member, started, preroll]);
 
   // Build the YouTube player.
   useEffect(() => {
@@ -219,7 +232,7 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
 
   const reveal = useCallback(
     async (q) => {
-      if (!supabase || revealing.current.has(q.id)) return;
+      if (!signedIn || !supabase || revealing.current.has(q.id)) return;
       revealing.current.add(q.id);
       const { data, error } = await supabase.rpc("network_reveal", { p_question: q.id });
       if (error || !data?.answered) return;
@@ -227,7 +240,7 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
       award(data, data.points);
       setActive({ q, mode: "reveal", data });
     },
-    [supabase, award],
+    [signedIn, supabase, award],
   );
 
   // The clock: questions, reveals and watch credit.
@@ -289,9 +302,43 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
     }
   }, [ended, sorted, answers, reveal]);
 
+  function showFlash(q, data) {
+    const text =
+      q.kind === "prediction"
+        ? "Locked in"
+        : q.kind === "reaction"
+          ? `+${data.points}`
+          : data.correct
+            ? `Correct. +${data.points}`
+            : "Not this time";
+    setFlash({ id: q.id, text, good: q.kind === "prediction" || q.kind === "reaction" || data.correct });
+    setTimeout(() => setFlash((f) => (f?.id === q.id ? null : f)), 3200);
+  }
+
   async function answer(q, choice) {
     if (!signedIn) {
-      setActive({ q, mode: "join", data: { choice } });
+      // Panel R7: guests play. The server checks the answer; nothing is scored until they sign in.
+      let data;
+      try {
+        const res = await fetch("/api/network/peek", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ film: film.slug, question: q.id, choice }),
+        });
+        data = res.ok ? await res.json() : null;
+      } catch {
+        data = null;
+      }
+      if (!data) {
+        notify("That didn't go through. Try again.");
+        return;
+      }
+      addGuestAnswer({ film: film.slug, question: q.id, token: data.token, points: data.points, choice: data.choice, answer: data.answer, correct: data.correct, kind: q.kind });
+      const result = { ...data, guest: true };
+      setAnswers((prev) => ({ ...prev, [q.id]: { choice: data.choice, points: data.points, resolved: q.kind !== "prediction", answer: data.answer, guest: true } }));
+      if (data.points > 0) setEarned((n) => n + data.points);
+      showFlash(q, data);
+      setActive({ q, mode: "result", data: result });
       return;
     }
     const { data, error } = await supabase.rpc("network_answer", { p_question: q.id, p_choice: choice });
@@ -307,6 +354,7 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
     };
     setAnswers((prev) => ({ ...prev, [q.id]: row }));
     award(data, data.points);
+    if (!data.already) showFlash(q, data);
     setActive({ q, mode: data.already ? "already" : "result", data: { ...data, choice: row.choice } });
   }
 
@@ -347,7 +395,12 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
   }
 
   const answeredCount = sorted.filter((q) => answers[q.id]).length;
-  const showPreroll = !member && !started && preroll > 0;
+  const showPreroll = Boolean(sponsor) && !member && !started && preroll > 0;
+  const asking = active?.mode === "ask" ? active : null;
+  const keepHere = () => {
+    playerRef.current?.pauseVideo?.();
+    openKeep(`/network/watch/${film.slug}?t=${Math.floor(time)}`);
+  };
 
   return (
     <div className={p.layout}>
@@ -361,8 +414,7 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
               {showPreroll ? (
                 <div className={p.preroll} role="status">
                   <div className={p.prerollTag}>Presented by</div>
-                  <div className={`${s.display} ${p.prerollName}`}>{SPONSOR_LABEL}</div>
-                  <div className={p.prerollCount}>Your film starts in {preroll}</div>
+                  <div className={`${s.display} ${p.prerollName}`}>{sponsor.name}</div>
                 </div>
               ) : (
                 <button type="button" className={p.bigPlay} onClick={startPlay} disabled={!ready} aria-label={`Play ${film.title}`}>
@@ -370,6 +422,24 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
                   <span>{ready ? (startAt ? `Play from ${clock(startAt)}` : "Play") : "Loading"}</span>
                 </button>
               )}
+            </div>
+          ) : null}
+          {/* Panel R1: the channel mark, on the picture, two seconds, then gone. */}
+          {started ? <div className={p.bug} aria-hidden>TRF NETWORK</div> : null}
+          {asking ? (
+            <QuestionOverlay
+              key={asking.q.id}
+              q={asking.q}
+              time={time}
+              onAnswer={(q, i) => {
+                coachDone();
+                return answer(q, i);
+              }}
+            />
+          ) : null}
+          {flash ? (
+            <div className={`${p.flash} ${flash.good ? p.flashGood : ""}`} role="status">
+              {flash.text}
             </div>
           ) : null}
         </div>
@@ -415,30 +485,29 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
 
       <aside className={p.side}>
         {ended ? (
-          <EndCard earned={earned} signedIn={signedIn} joinHref={joinHref} next={nextFilms[0]} questions={sorted} answers={answers} />
-        ) : active ? (
+          <EndCard earned={earned} signedIn={signedIn} guestPoints={guestPoints} onKeep={keepHere} next={nextFilms[0]} questions={sorted} answers={answers} balance={me?.balance} />
+        ) : active && active.mode !== "ask" ? (
           <QuestionCard
             key={`${active.q.id}-${active.mode}`}
             active={active}
             answers={answers}
-            joinHref={joinHref}
-            onAnswer={(q, i) => {
-              coachDone();
-              return answer(q, i);
-            }}
+            signedIn={signedIn}
+            sponsor={sponsor}
+            guestPoints={guestPoints}
+            onKeep={keepHere}
             onClose={() => setActive(null)}
-            coach={coach}
           />
         ) : (
-          <IdleCard sorted={sorted} answers={answers} time={time} earned={earned} signedIn={signedIn} joinHref={joinHref} balance={me?.balance} />
+          <IdleCard sorted={sorted} answers={answers} time={time} earned={earned} signedIn={signedIn} guestPoints={guestPoints} onKeep={keepHere} balance={me?.balance} asking={Boolean(asking)} />
         )}
       </aside>
 
       <div className={p.info}>
         <div className={p.titleRow}>
           <div>
-            <div className={s.eyebrow}>{film.clubs.slice(0, 3).join(" · ") || "The Reflective Football"}</div>
+            <div className={s.eyebrow}>A TRF Network film</div>
             <h1 className={p.title}>{film.title}</h1>
+            {film.clubs.length ? <div className={p.clubsLine}>{film.clubs.slice(0, 3).join(" · ")}</div> : null}
           </div>
           <button type="button" className={`${s.btn} ${s.btnGhost}`} style={{ whiteSpace: "nowrap", flex: "0 0 auto" }} onClick={shareMoment}>
             <Share2 aria-hidden /> Share this moment
@@ -450,12 +519,56 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
   );
 }
 
-function IdleCard({ sorted, answers, time, earned, signedIn, joinHref, balance }) {
+/** Panel R8: the question sits inside the picture, with a ring that runs down its 25 seconds. */
+function QuestionOverlay({ q, time, onAnswer }) {
+  const [busy, setBusy] = useState(false);
+  const left = Math.max(0, Math.min(SHOW_FOR, q.at + SHOW_FOR - time));
+  const r = 16;
+  const len = 2 * Math.PI * r;
+  async function pick(i) {
+    if (busy) return;
+    setBusy(true);
+    await onAnswer(q, i);
+    setBusy(false);
+  }
+  return (
+    <div className={`${p.overlay} ${q.kind === "sponsored" ? p.overlaySponsored : ""}`} role="region" aria-live="polite" aria-label={KIND_LABEL[q.kind]}>
+      <div className={p.ovRow}>
+        <svg className={p.ring} viewBox="0 0 40 40" aria-hidden>
+          <circle cx="20" cy="20" r={r} className={p.ringTrack} />
+          <circle cx="20" cy="20" r={r} className={p.ringRun} strokeDasharray={len} strokeDashoffset={len * (1 - left / SHOW_FOR)} />
+          <text x="20" y="24" textAnchor="middle">{Math.ceil(left)}</text>
+        </svg>
+        <div className={p.ovBody}>
+          <div className={p.ovKind}>
+            {KIND_LABEL[q.kind]} · {POINTS_LINE[q.kind]}
+          </div>
+          <div className={p.ovPrompt}>{q.prompt}</div>
+        </div>
+      </div>
+      <div className={p.ovOpts}>
+        {q.options.map((label, i) => (
+          <button key={label} type="button" className={p.ovOpt} onClick={() => pick(i)} disabled={busy}>
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const POINTS_LINE = { knowledge: "+50", reaction: "+20", prediction: "+30 bonus", sponsored: "+100" };
+
+function IdleCard({ sorted, answers, time, earned, signedIn, guestPoints, onKeep, balance, asking }) {
   const upcoming = sorted.find((q) => q.at > time && !answers[q.id]);
   return (
     <div className={p.card}>
       <div className={s.eyebrow}>{sorted.length ? "The game within the game" : "Watch and earn"}</div>
-      {upcoming ? (
+      {asking ? (
+        <p className={p.idleLine}>
+          <b>Question on screen.</b> Answer it in the picture.
+        </p>
+      ) : upcoming ? (
         <p className={p.idleLine}>
           Next question at <b>{clock(upcoming.at)}</b>. Keep watching.
         </p>
@@ -475,44 +588,32 @@ function IdleCard({ sorted, answers, time, earned, signedIn, joinHref, balance }
             <span>your points</span>
           </div>
         </div>
-      ) : (
-        <Link href={joinHref} className={`${s.btn} ${s.btnRed} ${s.btnBlock}`} style={{ marginTop: 14 }}>
-          Join free to score
-        </Link>
-      )}
+      ) : guestPoints > 0 ? (
+        <button type="button" className={`${s.btn} ${s.btnRed} ${s.btnBlock}`} style={{ marginTop: 14 }} onClick={onKeep}>
+          Keep my {formatPoints(guestPoints)} points
+        </button>
+      ) : sorted.length ? (
+        <p className={p.idleSub}>Answer as you go. Sign in later and the points are yours.</p>
+      ) : null}
     </div>
   );
 }
 
-function QuestionCard({ active, answers, joinHref, onAnswer, onClose, coach }) {
+function QuestionCard({ active, answers, signedIn, sponsor, guestPoints, onKeep, onClose }) {
   const { q, mode, data } = active;
   const a = answers[q.id];
   const sponsored = q.kind === "sponsored";
-  const [busy, setBusy] = useState(false);
-
-  async function pick(i) {
-    if (busy) return;
-    setBusy(true);
-    await onAnswer(q, i);
-    setBusy(false);
-  }
-
   const total = data?.distribution ? Object.values(data.distribution).reduce((x, y) => x + Number(y), 0) : 0;
+  const guestResult = !signedIn && data?.guest;
 
   return (
     <div className={`${p.card} ${p.qcard} ${sponsored ? p.sponsored : ""}`} role="region" aria-live="polite" aria-label={KIND_LABEL[q.kind]}>
       <div className={p.qHead}>
         <span className={p.qKind}>{KIND_LABEL[q.kind]}</span>
-        <span className={p.qPts}>
-          {q.kind === "knowledge" && "+50"}
-          {q.kind === "reaction" && "+20"}
-          {q.kind === "prediction" && "+30 bonus"}
-          {q.kind === "sponsored" && "Double points +100"}
-        </span>
+        <span className={p.qPts}>{POINTS_LINE[q.kind]}</span>
       </div>
-      {sponsored ? <div className={p.sponsor}>Presented by {SPONSOR_LABEL}</div> : null}
+      {sponsored && sponsor ? <div className={p.sponsor}>Presented by {sponsor.name}</div> : null}
       <h2 className={p.qText}>{q.prompt}</h2>
-      {coach && mode === "ask" ? <p className={p.coachLine}>The film keeps playing. Tap your answer to score.</p> : null}
 
       {mode === "already" ? (
         <div className={p.already}>
@@ -524,37 +625,22 @@ function QuestionCard({ active, answers, joinHref, onAnswer, onClose, coach }) {
         </div>
       ) : null}
 
-      {mode === "join" ? (
-        <div className={p.joinBox}>
-          <p>Join free to score this one. It takes a minute and your points are waiting.</p>
-          <Link href={joinHref} className={`${s.btn} ${s.btnRed} ${s.btnBlock}`}>
-            Join free to score
-          </Link>
-        </div>
-      ) : null}
-
-      {mode === "ask" || mode === "result" || mode === "reveal" ? (
+      {mode === "result" || mode === "reveal" ? (
         <div className={p.opts}>
           {q.options.map((label, i) => {
-            const chosen = (mode === "result" || mode === "reveal" ? data?.choice ?? a?.choice : null) === i;
-            const knownAnswer = mode === "reveal" ? data?.answer : mode === "result" ? data?.answer : null;
+            const chosen = (data?.choice ?? a?.choice) === i;
+            const knownAnswer = data?.answer ?? null;
             const isRight = knownAnswer != null && knownAnswer === i;
             const isWrong = chosen && knownAnswer != null && knownAnswer !== i;
             const share = total && data?.distribution ? Math.round((Number(data.distribution[i] || 0) / total) * 100) : null;
             return (
-              <button
-                key={label}
-                type="button"
-                className={`${p.opt} ${chosen ? p.optChosen : ""} ${isRight ? p.optRight : ""} ${isWrong ? p.optWrong : ""}`}
-                onClick={() => pick(i)}
-                disabled={mode !== "ask" || busy}
-              >
+              <div key={label} className={`${p.opt} ${chosen ? p.optChosen : ""} ${isRight ? p.optRight : ""} ${isWrong ? p.optWrong : ""}`}>
                 {share != null ? <span className={p.optBar} style={{ width: `${share}%` }} /> : null}
                 <span className={p.optLabel}>
                   {label}
                   {share != null ? <em>{share}%</em> : null}
                 </span>
-              </button>
+              </div>
             );
           })}
         </div>
@@ -565,7 +651,7 @@ function QuestionCard({ active, answers, joinHref, onAnswer, onClose, coach }) {
           {q.kind === "prediction"
             ? "Locked in. The reveal comes later in the film."
             : q.kind === "reaction"
-              ? `No wrong answers. +${data.points}. That's how the fans voted.`
+              ? `No wrong answers. +${data.points}.${total ? " That's how the fans voted." : ""}`
               : data.correct
                 ? `Correct. +${data.points}`
                 : "Not this time. The right answer is in green."}
@@ -578,45 +664,86 @@ function QuestionCard({ active, answers, joinHref, onAnswer, onClose, coach }) {
         <p className={p.verdict}>{data.correct ? `Called it. Bonus +${data.points}` : "Not this time. That's the result in green."}</p>
       ) : null}
 
-      {mode !== "ask" ? (
-        <button type="button" className={p.closeLink} onClick={onClose}>
-          Back to the film
-        </button>
+      {guestResult && guestPoints > 0 ? (
+        <div className={p.keepBox}>
+          <div className={`${s.display} ${p.keepBig}`}>+{formatPoints(guestPoints)}</div>
+          <p>is yours. Keep it.</p>
+          <button type="button" className={`${s.btn} ${s.btnRed} ${s.btnBlock}`} onClick={onKeep}>
+            Keep my points
+          </button>
+        </div>
       ) : null}
+
+      <button type="button" className={p.closeLink} onClick={onClose}>
+        Back to the film
+      </button>
     </div>
   );
 }
 
-function EndCard({ earned, signedIn, joinHref, next, questions, answers }) {
-  const right = questions.filter((q) => answers[q.id] && (q.kind === "reaction" || answers[q.id].points > 0)).length;
+/** Panel R9: every film ends on what you gained, then the next film starts on its own. */
+function EndCard({ earned, signedIn, guestPoints, onKeep, next, questions, answers, balance }) {
+  const router = useRouter();
+  const [count, setCount] = useState(NEXT_IN);
+  const [cancelled, setCancelled] = useState(false);
+  const scored = questions.filter((q) => answers[q.id] && (q.kind === "reaction" || answers[q.id].points > 0)).length;
+  const keep = !signedIn && guestPoints > 0;
+
+  useEffect(() => {
+    if (!next || cancelled || keep) return;
+    if (count <= 0) {
+      router.push(`/network/watch/${next.slug}`);
+      return;
+    }
+    const id = setTimeout(() => setCount((n) => n - 1), 1000);
+    return () => clearTimeout(id);
+  }, [next, cancelled, keep, count, router]);
+
+  const big = signedIn ? earned : guestPoints;
   return (
     <div className={`${p.card} ${p.endCard}`}>
       <div className={s.eyebrow}>Full time</div>
-      {signedIn ? (
+      {big > 0 ? (
         <>
-          <div className={`${s.display} ${p.endBig}`}>+{formatPoints(earned)}</div>
+          <div className={`${s.display} ${p.endBig}`}>+{formatPoints(big)}</div>
           <p className={p.idleLine}>
-            Points from this film{questions.length ? `, with ${right} of ${questions.length} questions scored` : ""}.
+            {keep ? "Yours to keep. " : "Points from this film. "}
+            {questions.length ? `${scored} of ${questions.length} questions scored.` : ""}
           </p>
+          {signedIn ? <p className={p.coachLine}>You have {formatPoints(balance ?? 0)} points.</p> : null}
         </>
       ) : (
         <>
-          <div className={`${s.display} ${p.endBig}`}>Join free</div>
-          <p className={p.idleLine}>Next time, those answers score. Points buy gift cards, fan cards and signed jerseys.</p>
-          <Link href={joinHref} className={`${s.btn} ${s.btnRed} ${s.btnBlock}`}>
-            Join the network free
-          </Link>
+          <div className={`${s.display} ${p.endMid}`}>That&apos;s the film</div>
+          <p className={p.idleLine}>{questions.length ? "Answer as you go next time. Every right answer scores." : "Thanks for watching the fans."}</p>
         </>
       )}
+      {keep ? (
+        <button type="button" className={`${s.btn} ${s.btnRed} ${s.btnBlock}`} onClick={onKeep}>
+          Keep my {formatPoints(guestPoints)} points
+        </button>
+      ) : null}
       {next ? (
-        <Link href={`/network/watch/${next.slug}`} className={p.nextUp}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={youtubeThumbnailUrl(next.youtubeId, "mqdefault")} alt="" />
-          <div>
-            <span>Up next</span>
-            <b>{next.title}</b>
-          </div>
-        </Link>
+        <>
+          <Link href={`/network/watch/${next.slug}`} className={p.nextUp}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={youtubeThumbnailUrl(next.youtubeId, "mqdefault")} alt="" />
+            <div>
+              <span>{!keep && !cancelled ? `Up next in ${count}` : "Up next"}</span>
+              <b>{next.title}</b>
+            </div>
+          </Link>
+          {!keep && !cancelled ? (
+            <div className={p.nextBtns}>
+              <Link href={`/network/watch/${next.slug}`} className={`${s.btn} ${s.btnRed}`}>
+                <Play aria-hidden /> Play now
+              </Link>
+              <button type="button" className={`${s.btn} ${s.btnGhost}`} onClick={() => setCancelled(true)}>
+                Cancel
+              </button>
+            </div>
+          ) : null}
+        </>
       ) : null}
       {signedIn ? (
         <Link href="/network/store" className={`${s.btn} ${s.btnGhost} ${s.btnBlock}`} style={{ marginTop: 10 }}>

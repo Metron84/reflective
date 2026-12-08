@@ -3,14 +3,33 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { House, Shield, Radio, IdCard, ShoppingBag, CircleHelp } from "lucide-react";
+import { House, Shield, Radio, IdCard, ShoppingBag, CircleHelp, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
 import { formatPoints } from "@/lib/network/points";
 import Tour from "@/components/network/Tour";
+import { SignInBox } from "@/components/network/JoinSignIn";
+import { isGoogleAuthEnabled } from "@/lib/auth/config";
 import s from "@/components/network/network.module.css";
 
 const NetworkContext = createContext(null);
 const TOUR_KEY = "trf-network-tour-v1";
+const GUEST_KEY = "trf-network-guest-v1";
+
+function readGuest() {
+  try {
+    const list = JSON.parse(window.localStorage.getItem(GUEST_KEY) || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeGuest(list) {
+  try {
+    if (list.length) window.localStorage.setItem(GUEST_KEY, JSON.stringify(list));
+    else window.localStorage.removeItem(GUEST_KEY);
+  } catch {}
+}
 
 function tourSteps(signedIn) {
   return [
@@ -32,7 +51,7 @@ export function useNetwork() {
 }
 
 const TABS = [
-  { href: "/network", label: "Home", Icon: House, match: (p) => p === "/network" || p.startsWith("/network/watch") || p.startsWith("/network/reels") },
+  { href: "/network", label: "Home", Icon: House, match: (p) => p === "/network" },
   { href: "/network/clubs", label: "Clubs", Icon: Shield, match: (p) => p.startsWith("/network/clubs") },
   { href: "/network/live", label: "Live", Icon: Radio, match: (p) => p.startsWith("/network/live") },
   { href: "/network/cards", label: "Cards", Icon: IdCard, match: (p) => p.startsWith("/network/cards") },
@@ -55,6 +74,9 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
   const [floats, setFloats] = useState([]);
   const [pulse, setPulse] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [guest, setGuest] = useState([]); // answers a guest made: { film, question, token, points }
+  const [keep, setKeep] = useState(null); // { then } while the keep-your-points sheet is open
+  const [claimTick, setClaimTick] = useState(0);
   const toastTimer = useRef(null);
 
   const refresh = useCallback(async () => {
@@ -75,23 +97,14 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
     };
   }, [supabase]);
 
-  // The tour: first visit (signed in or not), after joining (?tour=1), or from the ? button.
-  const autoTour = useRef(false);
+  // The tour plays only when asked for (the ? button). Panel R6: no automatic tour;
+  // the one-time red-dot coach in the player teaches the game at the moment it matters.
   useEffect(() => {
     if (pathname !== "/network") return;
-    const asked = new URLSearchParams(window.location.search).get("tour") === "1";
-    if (!asked && autoTour.current) return;
-    let seen = false;
-    try {
-      seen = window.localStorage.getItem(TOUR_KEY) === "1";
-    } catch {}
-    if (!asked && signedIn && !me) return; // wait for the account to load
-    if (asked || !seen || (signedIn && me && !me.guide_seen)) {
-      autoTour.current = true;
-      const id = setTimeout(() => setGuideOpen(true), 700);
-      return () => clearTimeout(id);
-    }
-  }, [pathname, signedIn, me]);
+    if (new URLSearchParams(window.location.search).get("tour") !== "1") return;
+    const id = setTimeout(() => setGuideOpen(true), 400);
+    return () => clearTimeout(id);
+  }, [pathname]);
 
   const tourDone = useCallback(async () => {
     setGuideOpen(false);
@@ -109,6 +122,24 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
     if (pathname === "/network") setGuideOpen(true);
     else router.push("/network?tour=1");
   }, [pathname, router]);
+
+  // Guest answers survive a reload and the trip through sign-in.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setGuest(readGuest()));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const addGuestAnswer = useCallback((entry) => {
+    setGuest((list) => {
+      const next = [...list.filter((x) => x.question !== entry.question), entry];
+      writeGuest(next);
+      return next;
+    });
+  }, []);
+
+  const guestPoints = guest.reduce((n, x) => n + (Number(x.points) || 0), 0);
+
+  const openKeep = useCallback((then) => setKeep({ then: then || pathname }), [pathname]);
 
   const notify = useCallback((message) => {
     setToast(message);
@@ -130,10 +161,42 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
     }
   }, []);
 
+  // Signed in with guest answers waiting: the server checks each signed answer and the database scores it.
+  const claiming = useRef(false);
+  useEffect(() => {
+    if (!signedIn || claiming.current) return;
+    const list = readGuest();
+    if (!list.length) return;
+    claiming.current = true;
+    fetch("/api/network/claim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tokens: list.map((x) => x.token) }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        writeGuest([]);
+        setGuest([]);
+        if (data.claimed) {
+          applyResult(data, data.points);
+          notify(data.points ? `${formatPoints(data.points)} points kept. They're yours.` : "Your answers are saved to your account.");
+          setClaimTick((n) => n + 1);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        claiming.current = false;
+      });
+  }, [signedIn, applyResult, notify]);
+
   const value = useMemo(
-    () => ({ signedIn, supabase, me, setMe, refresh, notify, applyResult, joinHref, openGuide: openTour }),
-    [signedIn, supabase, me, refresh, notify, applyResult, joinHref, openTour],
+    () => ({ signedIn, supabase, me, setMe, refresh, notify, applyResult, joinHref, openGuide: openTour, guest, guestPoints, addGuestAnswer, openKeep, claimTick }),
+    [signedIn, supabase, me, refresh, notify, applyResult, joinHref, openTour, guest, guestPoints, addGuestAnswer, openKeep, claimTick],
   );
+
+  // Pages that already ask a guest to join don't need the header asking too.
+  const quietHeader = ["/network/join", "/network/cards", "/network/store"].some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
     <NetworkContext.Provider value={value}>
@@ -157,9 +220,13 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
                   <span className={s.chipDot} />
                   {formatPoints(me?.balance ?? 0)} PTS
                 </Link>
+              ) : quietHeader ? null : guestPoints > 0 ? (
+                <button type="button" className={s.signIn} onClick={() => openKeep()} data-tour="points">
+                  <span className={s.chipDot} /> {formatPoints(guestPoints)} to keep
+                </button>
               ) : (
-                <Link href={joinHref} className={s.joinBtn} data-tour="points">
-                  Join free
+                <Link href={joinHref} className={s.signIn} data-tour="points">
+                  Sign in
                 </Link>
               )}
               <button type="button" className={s.iconBtn} onClick={openTour} aria-label="Take the tour" data-tour="help">
@@ -186,6 +253,7 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
         </nav>
 
         {guideOpen ? <Tour steps={tourSteps(signedIn)} onDone={tourDone} /> : null}
+        {keep && !signedIn ? <KeepSheet points={guestPoints} then={keep.then} onClose={() => setKeep(null)} /> : null}
         {toast ? (
           <div className={s.toast} role="status">
             <i />
@@ -199,5 +267,40 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
         ))}
       </div>
     </NetworkContext.Provider>
+  );
+}
+
+/** Panel R7: a guest's points are theirs. Signing in happens over the film, and lands back on the same minute. */
+function KeepSheet({ points, then, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className={s.overlay} role="dialog" aria-modal="true" aria-label="Keep your points" onClick={onClose}>
+      <div className={`${s.sheet} ${s.keepSheet}`} onClick={(e) => e.stopPropagation()}>
+        <div className={s.sheetHead}>
+          <div>
+            {points > 0 ? (
+              <>
+                <div className={`${s.display} ${s.keepBig}`}>+{formatPoints(points)}</div>
+                <div className={`${s.display} ${s.keepLine}`}>is yours. Keep it.</div>
+              </>
+            ) : (
+              <div className={`${s.display} ${s.keepLine}`}>Sign in to score</div>
+            )}
+          </div>
+          <button type="button" className={s.iconBtn} onClick={onClose} aria-label="Close">
+            <X aria-hidden />
+          </button>
+        </div>
+        <p className={s.pageLine}>Sign in and your answers score. You come straight back to this film, at this minute.</p>
+        <SignInBox googleEnabled={isGoogleAuthEnabled()} then={then} emailNote="Open it on this phone and you'll land back on this film." />
+        <button type="button" className={s.keepLater} onClick={onClose}>
+          Not now, keep watching
+        </button>
+      </div>
+    </div>
   );
 }

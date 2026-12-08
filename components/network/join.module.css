@@ -49,3 +49,6 @@
 .sent span { display: block; margin-top: 6px; color: rgba(242, 237, 228, 0.75); line-height: 1.5; font-size: 14.5px; }
 .textBtn { margin-top: 10px; background: none; border: 0; color: #ff8a8f; font-weight: 700; cursor: pointer; padding: 0; font-family: inherit; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .mosaic img, .tick { animation: none; } }
+
+/* Panel R15: the photo strip starts at the top, so the page never opens on empty navy. */
+.mosaic { align-content: start; inset: -4% -20% auto; }

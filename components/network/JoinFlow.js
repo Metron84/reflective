@@ -6,8 +6,8 @@ import { Check, Search } from "lucide-react";
 import j from "@/components/network/join.module.css";
 import s from "@/components/network/network.module.css";
 
-/** Step 2 of joining: your name and your clubs. Then the tour starts on the home screen. */
-export default function JoinFlow({ firstTime, name: initialName, consent: initialConsent, tiles, initial, allClubs }) {
+/** Step 2 of joining: your name and your clubs. Then back to the film you were watching, or home. */
+export default function JoinFlow({ firstTime, name: initialName, consent: initialConsent, tiles, initial, allClubs, then = null }) {
   const router = useRouter();
   const [name, setName] = useState(initialName);
   const [consent, setConsent] = useState(initialConsent);
@@ -47,7 +47,7 @@ export default function JoinFlow({ firstTime, name: initialName, consent: initia
     });
     setSaving(false);
     if (!res.ok) return setError("That didn't save. Try again.");
-    router.push(firstTime ? "/network?tour=1" : "/network");
+    router.push(then || "/network");
     router.refresh();
   }
 

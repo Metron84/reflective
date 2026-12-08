@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import Player from "@/components/network/Player";
 import { FilmCard, Rail } from "@/components/network/Cards";
@@ -22,6 +24,11 @@ export default async function WatchPage({ params, searchParams }) {
 
   return (
     <div className={s.wrapWide}>
+      <div className={s.wrapInner}>
+        <Link href="/network" className={s.backHome}>
+          <ArrowLeft aria-hidden /> Home
+        </Link>
+      </div>
       <Player
         key={film.slug}
         film={film}

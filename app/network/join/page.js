@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import JoinFlow from "@/components/network/JoinFlow";
+import { safeNextPath } from "@/lib/auth/safe-next";
 import JoinSignIn from "@/components/network/JoinSignIn";
 import { getAuthContext } from "@/lib/auth/session";
 import { getClubOptions } from "@/lib/auth/clubs";
@@ -10,13 +12,17 @@ export const metadata = { title: "Join" };
 export default async function JoinPage({ searchParams }) {
   const query = await searchParams;
   const { isSignedIn, profile } = await getAuthContext();
+  // Where to go after joining: the film a guest was watching when they chose to keep their points.
+  const then = typeof query?.then === "string" && query.then.startsWith("/network") ? safeNextPath(query.then, null) : null;
+  if (isSignedIn && then && profile?.welcome_completed) redirect(then);
   if (!isSignedIn) {
-    const posters = getNetworkCatalogue().longForm.slice(0, 12).map((f) => f.youtubeId);
+    const posters = getNetworkCatalogue().longForm.slice(0, 20).map((f) => f.youtubeId);
     return (
       <JoinSignIn
         posters={posters}
         googleEnabled={isGoogleAuthEnabled()}
         initialError={query?.error ? "That link has expired. Send a new one." : null}
+        then={then}
       />
     );
   }
@@ -31,6 +37,7 @@ export default async function JoinPage({ searchParams }) {
       tiles={tiles}
       initial={current}
       allClubs={getClubOptions()}
+      then={then}
     />
   );
 }
