@@ -14,6 +14,7 @@ import s from "@/components/network/network.module.css";
 const NetworkContext = createContext(null);
 const TOUR_KEY = "trf-network-tour-v1";
 const GUEST_KEY = "trf-network-guest-v1";
+const ADULT_KEY = "trf-network-18-v1";
 
 function readGuest() {
   try {
@@ -77,6 +78,25 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
   const [guest, setGuest] = useState([]); // answers a guest made: { film, question, token, points }
   const [keep, setKeep] = useState(null); // { then } while the keep-your-points sheet is open
   const [claimTick, setClaimTick] = useState(0);
+  const [ageCheck, setAgeCheck] = useState(false);
+
+  // The network is 18+. Everyone confirms once per device before watching.
+  useEffect(() => {
+    let ok = false;
+    try {
+      ok = window.localStorage.getItem(ADULT_KEY) === "1";
+    } catch {}
+    if (ok) return;
+    const id = requestAnimationFrame(() => setAgeCheck(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const confirmAdult = useCallback(() => {
+    try {
+      window.localStorage.setItem(ADULT_KEY, "1");
+    } catch {}
+    setAgeCheck(false);
+  }, []);
   const toastTimer = useRef(null);
 
   const refresh = useCallback(async () => {
@@ -239,7 +259,7 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
         {children}
 
         <footer className={s.footLine}>
-          Social media brings you in. This is where you stay.
+          Social media brings you in. This is where you stay. The TRF Network is for over-18s.
           <b>Football is nothing without the fans</b>
         </footer>
 
@@ -253,6 +273,7 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
         </nav>
 
         {guideOpen ? <Tour steps={tourSteps(signedIn)} onDone={tourDone} /> : null}
+        {ageCheck ? <AgeGate onConfirm={confirmAdult} /> : null}
         {keep && !signedIn ? <KeepSheet points={guestPoints} then={keep.then} onClose={() => setKeep(null)} /> : null}
         {toast ? (
           <div className={s.toast} role="status">
@@ -300,6 +321,27 @@ function KeepSheet({ points, then, onClose }) {
         <button type="button" className={s.keepLater} onClick={onClose}>
           Not now, keep watching
         </button>
+      </div>
+    </div>
+  );
+}
+
+/** The TRF Network is for over-18s: one confirmation per device, before anything plays. */
+function AgeGate({ onConfirm }) {
+  return (
+    <div className={`${s.overlay} ${s.ageOverlay}`} role="dialog" aria-modal="true" aria-label="Age check">
+      <div className={`${s.sheet} ${s.ageSheet}`}>
+        <div className={s.eyebrow}>18+ only</div>
+        <div className={`${s.display} ${s.keepLine}`} style={{ marginTop: 10 }}>
+          The TRF Network is for adults
+        </div>
+        <p className={s.pageLine}>Confirm you&apos;re 18 or over to watch, play and earn points.</p>
+        <button type="button" className={`${s.btn} ${s.btnRed} ${s.btnBlock}`} onClick={onConfirm}>
+          I&apos;m 18 or over
+        </button>
+        <a href="https://www.youtube.com/@TheReflectiveFootball" className={s.keepLater} style={{ textAlign: "center", textDecoration: "none" }}>
+          I&apos;m under 18
+        </a>
       </div>
     </div>
   );

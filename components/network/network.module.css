@@ -286,3 +286,7 @@
 .backHome svg { width: 16px; height: 16px; }
 @media (max-width: 699px) { .heroWatch { width: 100%; justify-content: center; } }
 .hero .eyebrow, .heroTitle, .heroLine { text-shadow: 0 2px 14px rgba(10, 17, 31, 0.75); }
+
+/* 18+ gate: covers the page until confirmed */
+.ageOverlay { background: rgba(5, 8, 15, 0.94); z-index: 200; }
+.ageSheet { border-top: 1px solid rgba(216, 35, 42, 0.5); }

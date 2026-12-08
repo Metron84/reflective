@@ -11,6 +11,7 @@ export default function JoinFlow({ firstTime, name: initialName, consent: initia
   const router = useRouter();
   const [name, setName] = useState(initialName);
   const [consent, setConsent] = useState(initialConsent);
+  const [adult, setAdult] = useState(!firstTime);
   const [picked, setPicked] = useState(initial);
   const [extra, setExtra] = useState([]);
   const [query, setQuery] = useState("");
@@ -38,12 +39,13 @@ export default function JoinFlow({ firstTime, name: initialName, consent: initia
   async function save() {
     if (!name.trim()) return setError("Add the name you want on your Fan Card.");
     if (!picked.length) return setError("Pick at least one club so the network can build around you.");
+    if (!adult) return setError("The TRF Network is for over-18s. Tick the box to confirm.");
     setSaving(true);
     setError("");
     const res = await fetch("/api/auth/welcome", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ preferredName: name.trim(), clubs: picked, marketingConsent: consent }),
+      body: JSON.stringify({ preferredName: name.trim(), clubs: picked, marketingConsent: consent, network: true, ageAttested: adult }),
     });
     setSaving(false);
     if (!res.ok) return setError("That didn't save. Try again.");
@@ -98,6 +100,13 @@ export default function JoinFlow({ firstTime, name: initialName, consent: initia
             </button>
           ))}
         </div>
+      ) : null}
+
+      {firstTime ? (
+        <label className={j.consent}>
+          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+          <span>I&apos;m 18 or over. The TRF Network is for adults only.</span>
+        </label>
       ) : null}
 
       <label className={j.consent}>

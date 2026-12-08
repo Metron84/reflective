@@ -41,6 +41,11 @@ export async function POST(request) {
     preferredName = preferredName.slice(0, 40);
   }
 
+  // The TRF Network is 18+. Joining it needs the age confirmation.
+  if (body.network === true && !Boolean(body.ageAttested)) {
+    return NextResponse.json({ message: "The TRF Network is for over-18s." }, { status: 400 });
+  }
+
   const fatfInterest = Boolean(body.fatfInterest);
   if (fatfInterest && !Boolean(body.fatfConsent)) {
     return NextResponse.json(
