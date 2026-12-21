@@ -98,7 +98,7 @@ export default function FanCard({ name, club, memberNumber }) {
       >
         <span className={f.holo} aria-hidden />
         <div className={f.cardTop}>
-          <span className={f.brand}>TRF</span>
+          <img src="/brand/trf-shirts.png" alt="TRF" width={48} height={24} className={f.brandMark} />
           <span className={f.tier}>{tier.name}</span>
         </div>
         <div className={`${s.display} ${f.name}`}>{name || "Member"}</div>

@@ -121,8 +121,8 @@ async function drawShareCard({ name, tagline, category, primary, shareHost }) {
   ctx.lineWidth = 10;
   ctx.strokeRect(40, 40, 1000, 1270);
   try {
-    const logo = await loadImage("/brand/trf-crest-transparent.png");
-    ctx.drawImage(logo, 456, 96, 168, 168);
+    const logo = await loadImage("/brand/trf-shirts.png");
+    ctx.drawImage(logo, 410, 112, 260, 131);
   } catch {
     ctx.fillStyle = "#0A111F";
     ctx.beginPath();

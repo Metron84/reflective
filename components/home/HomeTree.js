@@ -113,10 +113,10 @@ export default function HomeTree({
                 <div className={`${styles.crestFrame} ${crestClass}`}>
                   <span className={styles.crestShine} aria-hidden="true" />
                   <Image
-                    src="/brand/trf-crest-transparent.png"
+                    src="/brand/trf-shirts.png"
                     alt="The Reflective Football"
                     width={220}
-                    height={220}
+                    height={111}
                     className={`${styles.crestImage} relative z-10 h-20 w-20 sm:h-24 sm:w-24`}
                     priority
                   />

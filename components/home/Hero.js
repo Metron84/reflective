@@ -41,14 +41,17 @@ export default function Hero({ imageSrc }) {
 
       <div className="mx-auto flex max-w-4xl flex-col items-center px-4 py-20 text-center sm:px-6">
         <Rise index={0} reduce={reduce}>
-          <Image
-            src="/brand/trf-crest-transparent.png"
-            alt="The Reflective Football crest"
-            width={128}
-            height={128}
-            priority
-            className="h-24 w-24 lg:h-32 lg:w-32"
-          />
+          <div className="rounded-2xl bg-paper px-5 py-4 shadow-[0_18px_50px_rgba(0,0,0,0.45)] sm:px-7 sm:py-5">
+            <Image
+              src="/brand/trf-lockup.png"
+              alt="The Reflective Football. Fans. Football. Films."
+              width={1200}
+              height={714}
+              priority
+              sizes="(min-width: 1024px) 320px, 240px"
+              className="h-auto w-[200px] sm:w-[240px] lg:w-[300px]"
+            />
+          </div>
         </Rise>
         <Rise index={1} reduce={reduce} as="h1" className="mt-8">
           <span

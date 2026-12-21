@@ -50,6 +50,7 @@
 .topIn { display: flex; align-items: center; gap: 16px; height: 60px; }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--cream); text-decoration: none; flex: 0 0 auto; }
 .brandBlock { background: var(--red); color: var(--cream); font-family: var(--font-display); font-size: 15px; padding: 6px 8px 5px; border-radius: 6px; line-height: 1; }
+.brandMark { display: block; height: 28px; width: auto; }
 .brandWord { font-family: var(--font-display); font-size: 13px; letter-spacing: 0.18em; }
 .tabsTop { display: none; gap: 4px; margin-left: 18px; }
 @media (min-width: 900px) { .tabsTop { display: flex; } }

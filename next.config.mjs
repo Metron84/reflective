@@ -92,7 +92,8 @@ const withSerwist = withSerwistInit({
   ],
   additionalPrecacheEntries: [
     { url: "/offline", revision },
-    { url: "/brand/trf-crest-transparent.png", revision },
+    { url: "/brand/trf-lockup.png", revision },
+    { url: "/brand/trf-shirts.png", revision },
     { url: "/brand/trf-icon-192.png", revision },
     { url: "/brand/trf-maskable-192.png", revision },
     ...archivePrecacheEntries,

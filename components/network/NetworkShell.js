@@ -224,7 +224,7 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
         <header className={s.top}>
           <div className={`${s.wrap} ${s.topIn}`}>
             <Link href="/network" className={s.brand} aria-label="TRF Network home">
-              <span className={s.brandBlock}>TRF</span>
+              <img src="/brand/trf-shirts.png" alt="TRF" width={56} height={28} className={s.brandMark} />
               <span className={s.brandWord}>NETWORK</span>
             </Link>
             <nav className={s.tabsTop} aria-label="Network">

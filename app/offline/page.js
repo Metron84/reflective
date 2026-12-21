@@ -10,11 +10,11 @@ export default function OfflinePage() {
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">
       {/* Plain img so the precached brand asset works without /_next/image when offline. */}
       <img
-        src="/brand/trf-crest-transparent.png"
-        alt="The Reflective Football"
-        width={112}
-        height={112}
-        className="mb-8 h-28 w-28"
+        src="/brand/trf-lockup.png"
+        alt="The Reflective Football. Fans. Football. Films."
+        width={280}
+        height={167}
+        className="mb-8 h-auto w-[280px]"
       />
       <h1 className="font-display text-3xl text-navy sm:text-4xl">
         You&apos;re offline

@@ -43,7 +43,7 @@ export async function GET(_request, context) {
 
   const [font, logo] = await Promise.all([
     readFile(path.join(process.cwd(), "public/crest/fonts/archivo-latin-700-normal.woff2")),
-    readFile(path.join(process.cwd(), "public/brand/trf-crest-transparent.png")),
+    readFile(path.join(process.cwd(), "public/brand/trf-shirts.png")),
   ]);
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
 
@@ -72,7 +72,7 @@ export async function GET(_request, context) {
           <div style={{ display: "flex", marginTop: 36, fontSize: 30 }}>{`${votes} votes · ${rate}% win rate`}</div>
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <img src={logoSrc} width="120" height="120" alt="" />
+          <img src={logoSrc} width="220" height="111" alt="" />
           <div style={{ display: "flex", fontSize: 26 }}>{`${WATCHWITH_APP_HOST}/${club.slug}`}</div>
         </div>
       </div>
