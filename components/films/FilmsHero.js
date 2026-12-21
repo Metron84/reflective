@@ -31,20 +31,6 @@ export default function FilmsHero({ youtubeViews, watchHours }) {
       </div>
 
       <div className={styles.inner}>
-        <div className={styles.crestWrap}>
-          <div className="rounded-2xl bg-paper px-4 py-3 shadow-[0_18px_50px_rgba(0,0,0,0.45)] sm:px-6 sm:py-4">
-            <Image
-              src="/brand/trf-lockup.png"
-              alt="The Reflective Football. Fans. Football. Films."
-              width={1200}
-              height={714}
-              priority
-              sizes="260px"
-              className="h-auto w-[200px] sm:w-[240px]"
-            />
-          </div>
-        </div>
-
         <h1 id="films-hero-title" className={styles.headline}>
           We connect the football fan community
         </h1>

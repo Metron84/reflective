@@ -40,20 +40,7 @@ export default function Hero({ imageSrc }) {
       <div className="film-grain absolute inset-0 -z-10" aria-hidden />
 
       <div className="mx-auto flex max-w-4xl flex-col items-center px-4 py-20 text-center sm:px-6">
-        <Rise index={0} reduce={reduce}>
-          <div className="rounded-2xl bg-paper px-5 py-4 shadow-[0_18px_50px_rgba(0,0,0,0.45)] sm:px-7 sm:py-5">
-            <Image
-              src="/brand/trf-lockup.png"
-              alt="The Reflective Football. Fans. Football. Films."
-              width={1200}
-              height={714}
-              priority
-              sizes="(min-width: 1024px) 320px, 240px"
-              className="h-auto w-[200px] sm:w-[240px] lg:w-[300px]"
-            />
-          </div>
-        </Rise>
-        <Rise index={1} reduce={reduce} as="h1" className="mt-8">
+        <Rise index={0} reduce={reduce} as="h1">
           <span
             id="home-hero-title"
             className="block font-display text-[clamp(2rem,8.5vw,4.75rem)] uppercase leading-[0.98] tracking-tight text-paper"
