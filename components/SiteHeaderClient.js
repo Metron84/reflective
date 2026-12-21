@@ -28,12 +28,12 @@ function Wordmark({ tone = "navy", onClick, host }) {
       aria-label="The Reflective Football, home"
     >
       <Image
-        src="/brand/trf-crest-transparent.png"
+        src="/brand/trf-shirts.png"
         alt=""
-        width={32}
-        height={32}
+        width={72}
+        height={36}
         priority
-        className="h-8 w-8 shrink-0"
+        className="h-9 w-auto shrink-0"
       />
       <span
         className={`max-[359px]:hidden font-display text-sm uppercase leading-none tracking-wide sm:text-base lg:hidden xl:block ${
