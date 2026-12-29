@@ -2,22 +2,40 @@ import Link from "next/link";
 import { youtubeThumbnailUrl, youtubeVerticalThumbnailUrl } from "@/lib/films/youtube";
 import Thumb from "@/components/network/Thumb";
 import { cleanTitle } from "@/lib/network/title";
+import { posterFor } from "@/lib/network/posters";
 import s from "@/components/network/network.module.css";
 
 export function filmHref(film) {
   return `/network/watch/${film.slug}`;
 }
 
+/**
+ * Every film stands in the same 2:3 frame. A film with a poster shows it whole,
+ * with nothing on top of the lettering; one without shows its still until it gets one.
+ */
 export function FilmCard({ film, meta }) {
+  const poster = posterFor(film.youtubeId);
+  const stills = [youtubeThumbnailUrl(film.youtubeId, "hq720"), youtubeThumbnailUrl(film.youtubeId, "mqdefault")];
+  const line = [meta ?? film.clubs.slice(0, 2).join(" · "), film.length].filter(Boolean).join(" · ");
   return (
-    <Link href={filmHref(film)} className={s.card}>
-      <div className={s.thumb}>
-        <Thumb sources={[youtubeThumbnailUrl(film.youtubeId, "hqdefault"), youtubeThumbnailUrl(film.youtubeId, "mqdefault")]} />
-        {film.length ? <span className={s.thumbLen}>{film.length}</span> : null}
-        {film.game ? <span className={`${s.badge} ${s.badgeRed} ${s.thumbGame}`}>Play along</span> : null}
+    <Link href={filmHref(film)} className={`${s.card} ${s.filmCard}`}>
+      <div className={`${s.thumb} ${s.filmFrame}`}>
+        {poster ? (
+          <Thumb sources={[poster.src, ...stills]} srcSet={poster.srcSet} sizes="(min-width: 900px) 300px, 50vw" />
+        ) : (
+          <>
+            <span className={s.filmFrameBack} aria-hidden>
+              <Thumb sources={[youtubeThumbnailUrl(film.youtubeId, "mqdefault")]} />
+            </span>
+            <span className={s.filmFrameFront}>
+              <Thumb sources={stills} />
+            </span>
+          </>
+        )}
       </div>
       <div className={s.cardTitle}>{film.title}</div>
-      <div className={s.cardMeta}>{meta ?? film.clubs.slice(0, 2).join(" · ")}</div>
+      <div className={s.cardMeta}>{line}</div>
+      {film.game ? <span className={`${s.badge} ${s.badgeRed} ${s.cardGame}`}>Play along</span> : null}
     </Link>
   );
 }

@@ -10,12 +10,9 @@
 .editLine { margin-top: 10px; color: var(--muted); line-height: 1.5; max-width: 56ch; font-size: 15px; }
 .editHead + div { margin-top: 18px; }
 
-.pick { flex: 0 0 auto; position: relative; scroll-snap-align: start; display: flex; }
+.pick { flex: 0 0 auto; position: relative; scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .num {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 2;
+  /* Above the poster, never on it: the tagline owns the top of the sheet. */
   font-family: var(--font-display);
   font-size: 13px;
   letter-spacing: 0.08em;

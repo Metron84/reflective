@@ -7,6 +7,7 @@ import { Play, Share2, Check, Lock } from "lucide-react";
 import { useNetwork } from "@/components/network/NetworkShell";
 import { KIND_LABEL, formatPoints, sponsorFor } from "@/lib/network/points";
 import { youtubeThumbnailUrl } from "@/lib/films/youtube";
+import { posterFor } from "@/lib/network/posters";
 import p from "@/components/network/player.module.css";
 import s from "@/components/network/network.module.css";
 
@@ -100,6 +101,7 @@ function clock(sec) {
 export default function Player({ film, questions, startAt = 0, nextFilms = [] }) {
   const { signedIn, supabase, me, notify, applyResult, guest, guestPoints, addGuestAnswer, openKeep, claimTick } = useNetwork();
   const sponsor = sponsorFor(film.slug);
+  const poster = posterFor(film.youtubeId);
   const hostRef = useRef(null);
   const playerRef = useRef(null);
   const lastT = useRef(null);
@@ -504,9 +506,14 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
 
       <div className={p.info}>
         <div className={p.titleRow}>
-          <div>
+          {poster ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className={p.poster} src={poster.src} srcSet={poster.srcSet} sizes="(min-width: 1000px) 200px, 118px" width="1360" height="2048" alt="" />
+          ) : null}
+          <div className={p.titleText}>
             <div className={s.eyebrow}>A TRF Network film</div>
             <h1 className={p.title}>{film.title}</h1>
+            {poster ? <p className={p.tagline}>{poster.line}</p> : null}
             {film.clubs.length ? <div className={p.clubsLine}>{film.clubs.slice(0, 3).join(" · ")}</div> : null}
           </div>
           <button type="button" className={`${s.btn} ${s.btnGhost}`} style={{ whiteSpace: "nowrap", flex: "0 0 auto" }} onClick={shareMoment}>
@@ -736,9 +743,9 @@ function EndCard({ earned, signedIn, guestPoints, onKeep, next, questions, answe
       ) : null}
       {next ? (
         <>
-          <Link href={`/network/watch/${next.slug}`} className={p.nextUp}>
+          <Link href={`/network/watch/${next.slug}`} className={`${p.nextUp} ${posterFor(next.youtubeId) ? p.nextPoster : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={youtubeThumbnailUrl(next.youtubeId, "mqdefault")} alt="" />
+            <img src={posterFor(next.youtubeId)?.src ?? youtubeThumbnailUrl(next.youtubeId, "mqdefault")} alt="" />
             <div>
               <span>{!keep && !cancelled ? `Up next in ${count}` : "Up next"}</span>
               <b>{next.title}</b>

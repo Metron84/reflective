@@ -8,6 +8,8 @@ import { FilmCard, GalleryCard, ReelCard, ShowCard, Rail, filmHref } from "@/com
 import CategoryChips from "@/components/network/CategoryChips";
 import { EditRail, SpotlightBlock, WorldCupRail, ClubArchives } from "@/components/network/Edit";
 import { getEdit } from "@/lib/network/edit";
+import Thumb from "@/components/network/Thumb";
+import { posterFor } from "@/lib/network/posters";
 import s from "@/components/network/network.module.css";
 
 export const metadata = { title: { absolute: "TRF Network" } };
@@ -20,6 +22,7 @@ export default async function NetworkHome() {
   const clubs = Array.isArray(profile?.clubs) ? profile.clubs : [];
   const mine = await libraryFilmsForClubs(clubs);
   const hero = mine.find((f) => f.game) ?? cat.hero;
+  const heroPoster = posterFor(hero.youtubeId);
   const firstClub = clubs.find((c) => mine.some((f) => f.clubs.includes(c)));
   // Panel R4: a film appears once on Home, in the first rail that holds it.
   const seen = new Set(edit.picks.map((f) => f.slug));
@@ -50,6 +53,11 @@ export default async function NetworkHome() {
       <section className={s.hero}>
         <div className={s.heroBg} style={{ backgroundImage: `url(${youtubeThumbnailUrl(hero.youtubeId, "maxresdefault")}), url(${youtubeThumbnailUrl(hero.youtubeId, "hqdefault")})` }} />
         <div className={`${s.wrap} ${s.heroIn}`}>
+          {heroPoster ? (
+            <Link href={filmHref(hero)} className={s.heroPoster} aria-label={`Watch ${hero.title}`}>
+              <Thumb sources={[heroPoster.src]} srcSet={heroPoster.srcSet} sizes="288px" />
+            </Link>
+          ) : null}
           {isSignedIn ? (
             <>
               <div className={s.eyebrow}>{hero.game ? "Play along tonight" : "Tonight on the network"}</div>
