@@ -133,7 +133,7 @@ export default async function NetworkHome() {
             </Rail>
           ))}
 
-        <Rail id="reels" title="Reels" sub="The newest first. One tap from the full episode." href="/network/reels">
+        <Rail id="reels" title="Reels" sub="Different clubs, different faces. Tap to watch." href="/network/reels">
           {cat.reels.slice(0, 16).map((reel) => (
             <ReelCard key={reel.slug} reel={reel} />
           ))}
