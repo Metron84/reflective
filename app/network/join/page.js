@@ -5,6 +5,7 @@ import JoinSignIn from "@/components/network/JoinSignIn";
 import { getAuthContext } from "@/lib/auth/session";
 import { getClubOptions } from "@/lib/auth/clubs";
 import { isGoogleAuthEnabled } from "@/lib/auth/config";
+import { artFor } from "@/lib/network/art";
 import { getNetworkCatalogue } from "@/lib/network/catalogue";
 
 export const metadata = { title: "Join" };
@@ -16,7 +17,7 @@ export default async function JoinPage({ searchParams }) {
   const then = typeof query?.then === "string" && query.then.startsWith("/network") ? safeNextPath(query.then, null) : null;
   if (isSignedIn && then && profile?.welcome_completed) redirect(then);
   if (!isSignedIn) {
-    const posters = getNetworkCatalogue().longForm.slice(0, 20).map((f) => f.youtubeId);
+    const posters = getNetworkCatalogue().longForm.map((f) => f.youtubeId).filter((id) => artFor(id)).slice(0, 24);
     return (
       <JoinSignIn
         posters={posters}

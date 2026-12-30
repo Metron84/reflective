@@ -79,6 +79,13 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
   const [keep, setKeep] = useState(null); // { then } while the keep-your-points sheet is open
   const [claimTick, setClaimTick] = useState(0);
   const [ageCheck, setAgeCheck] = useState(false);
+  const [scrolled, setScrolled] = useState(false); // the bar is clear over the opening picture, solid after it
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // The network is 18+. Everyone confirms once per device before watching.
   useEffect(() => {
@@ -221,7 +228,7 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
   return (
     <NetworkContext.Provider value={value}>
       <div className={s.app}>
-        <header className={s.top}>
+        <header className={`${s.top} ${scrolled ? s.topSolid : ""}`}>
           <div className={`${s.wrap} ${s.topIn}`}>
             <Link href="/network" className={s.brand} aria-label="TRF Network home">
               <img src="/brand/trf-shirts.png" alt="TRF" width={56} height={28} className={s.brandMark} />
@@ -260,7 +267,7 @@ export default function NetworkShell({ signedIn, joinHref, children }) {
 
         <footer className={s.footLine}>
           Social media brings you in. This is where you stay. The TRF Network is for over-18s.
-          <b>Football is nothing without the fans</b>
+          <b>Football is nothing without the fans.</b>
         </footer>
 
         <nav className={s.tabsBottom} aria-label="Network">

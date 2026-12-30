@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, Ticket } from "lucide-react";
 import { useNetwork } from "@/components/network/NetworkShell";
 import l from "@/components/network/live.module.css";
+import { PageOpening } from "@/components/network/Cinema";
 import s from "@/components/network/network.module.css";
 
 export default function Live({ events, links, myClubs }) {
@@ -22,12 +23,9 @@ export default function Live({ events, links, myClubs }) {
   }, [supabase]);
 
   return (
-    <div className={s.wrap}>
-      <div className={s.pageHead}>
-        <div className={s.eyebrow}>Live</div>
-        <h1 className={`${s.display} ${s.pageTitle}`}>Be in the room</h1>
-        <p className={s.pageLine}>TRF nights are filmed. Register, bring your people, and you might end up on the network.</p>
-      </div>
+    <>
+      <PageOpening art="_QEeMUWexB4" title="Be in the room" line="TRF nights are filmed. Register, bring your people, and you might end up on the network." />
+      <div className={s.wrap}>
 
       {events.map((event) => (
         <EventCard
@@ -51,7 +49,7 @@ export default function Live({ events, links, myClubs }) {
       ))}
 
       <section className={s.section}>
-        <div className={s.eyebrow}>More TRF nights</div>
+        <h2 className={s.railTitle}>More TRF nights</h2>
         <div className={`${s.grid3}`} style={{ marginTop: 12 }}>
           {links.map((link) => (
             <a key={link.href} href={link.href} className={l.link}>
@@ -64,7 +62,8 @@ export default function Live({ events, links, myClubs }) {
           ))}
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }
 

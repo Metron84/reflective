@@ -2,6 +2,7 @@ import Link from "next/link";
 import { youtubeThumbnailUrl, youtubeVerticalThumbnailUrl } from "@/lib/films/youtube";
 import Thumb from "@/components/network/Thumb";
 import { cleanTitle } from "@/lib/network/title";
+import { artFor } from "@/lib/network/art";
 import { posterFor } from "@/lib/network/posters";
 import s from "@/components/network/network.module.css";
 
@@ -16,12 +17,12 @@ export function filmHref(film) {
 export function FilmCard({ film, meta }) {
   const poster = posterFor(film.youtubeId);
   const stills = [youtubeThumbnailUrl(film.youtubeId, "hq720"), youtubeThumbnailUrl(film.youtubeId, "mqdefault")];
-  const line = [meta ?? film.clubs.slice(0, 2).join(" · "), film.length].filter(Boolean).join(" · ");
+  const line = [meta ?? film.clubs.slice(0, 2).join(" and "), film.length].filter(Boolean).join(", ");
   return (
     <Link href={filmHref(film)} className={`${s.card} ${s.filmCard}`}>
       <div className={`${s.thumb} ${s.filmFrame}`}>
         {poster ? (
-          <Thumb sources={[poster.src, ...stills]} srcSet={poster.srcSet} sizes="(min-width: 900px) 300px, 50vw" />
+          <Thumb sources={[poster.src, ...stills]} srcSet={poster.srcSet} sizes="(min-width: 900px) 300px, 50vw" alt={film.title} />
         ) : (
           <>
             <span className={s.filmFrameBack} aria-hidden>
@@ -33,9 +34,12 @@ export function FilmCard({ film, meta }) {
           </>
         )}
       </div>
-      <div className={s.cardTitle}>{film.title}</div>
-      <div className={s.cardMeta}>{line}</div>
-      {film.game ? <span className={`${s.badge} ${s.badgeRed} ${s.cardGame}`}>Play along</span> : null}
+      {/* The poster already carries the title: it is only repeated for screen readers. */}
+      {poster ? null : <div className={s.cardTitle}>{film.title}</div>}
+      <div className={s.cardMeta}>
+        {line}
+        {film.game ? <> <span className={s.cardPlay}>Play along</span></> : null}
+      </div>
     </Link>
   );
 }
@@ -70,16 +74,16 @@ export function GalleryCard({ post }) {
 }
 
 export function ShowCard({ show }) {
-  const lead = show.films.find((f) => f.game) ?? show.films[0];
+  const lead = show.films.find((f) => f.game && artFor(f.youtubeId)) ?? show.films.find((f) => artFor(f.youtubeId)) ?? show.films[0];
+  const count = `${show.films.length} ${show.films.length === 1 ? "film" : "films"}`;
   return (
     <Link href={filmHref(lead)} className={s.showCard}>
       <div className={s.thumb}>
-        <Thumb sources={[youtubeThumbnailUrl(lead.youtubeId, "hqdefault"), youtubeThumbnailUrl(lead.youtubeId, "mqdefault")]} />
-        <span className={s.thumbLen}>{show.films.length} {show.films.length === 1 ? "film" : "films"}</span>
+        <Thumb sources={[artFor(lead.youtubeId)?.src, youtubeThumbnailUrl(lead.youtubeId, "hqdefault"), youtubeThumbnailUrl(lead.youtubeId, "mqdefault")]} />
       </div>
       <div className={s.showBody}>
         <div className={s.showTitle}>{show.title}</div>
-        <div className={s.showLine}>{show.line}</div>
+        <div className={s.showLine}>{show.line} {count}.</div>
       </div>
     </Link>
   );

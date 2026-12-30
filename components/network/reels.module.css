@@ -18,3 +18,7 @@
   .caption { display: grid; gap: 0; }
   .title { font-size: 16px; margin: 4px 0 10px; }
 }
+
+/* ===== The picture house, 30 Dec 2026 ===== */
+.frame { border: 0; border-radius: 6px; }
+.title { font-family: var(--font-ui); font-weight: 600; text-transform: none; font-size: 21px; line-height: 1.25; }

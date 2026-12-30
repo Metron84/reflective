@@ -60,3 +60,24 @@
 /* Panel R16: a reward that isn't in hand yet says so, with no drawing standing in for it. */
 .soonArt { display: grid; place-items: center; width: 100%; aspect-ratio: 1; max-width: 110px; margin: 0 auto; border-radius: 12px; border: 1px dashed rgba(214, 170, 70, 0.5); color: #d6aa46; font-family: var(--font-display); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; padding: 8px; }
 .soonBtn { opacity: 0.75; cursor: default; }
+
+/* ===== The picture house, 30 Dec 2026 ===== */
+.balance { border-radius: 8px; padding: 20px 22px; }
+.balLabel { text-transform: none; letter-spacing: 0; font-size: 14px; }
+.balValue { background: none; color: #d6aa46; }
+.feature { background: #0e1420; border: 0; border-radius: 8px; box-shadow: none; }
+.featureBody { padding: 26px 22px 30px; }
+@media (min-width: 820px) { .featureBody { padding: 44px 44px 44px 10px; } }
+.featureName, .planName { font-family: var(--font-ui); font-weight: 600; text-transform: none; letter-spacing: -0.015em; line-height: 1.1; font-size: clamp(28px, 4vw, 46px); }
+.featureCost, .cost { font-family: var(--font-ui); font-weight: 600; }
+.item { background: #0e1420; border: 0; border-radius: 8px; box-shadow: none; }
+.artBox, .iconBox { background: #141c2b; }
+.icon { filter: none; }
+.name { font-family: var(--font-ui); font-weight: 600; text-transform: none; font-size: 18px; line-height: 1.2; }
+.line { font-size: 14.5px; }
+.progress i { background: #d8232a; box-shadow: none; }
+.plan, .planStar { background: #0e1420; border: 0; border-radius: 8px; box-shadow: none; padding: 32px 26px; }
+@media (min-width: 900px) { .plan, .planStar { padding: 44px; } }
+.planStar { background: #182031; }
+.planStar::before, .planStar::after { display: none; }
+.red { background: none; color: #f2ede4; }

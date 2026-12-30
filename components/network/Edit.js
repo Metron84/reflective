@@ -9,26 +9,22 @@ export function EditRail({ edit }) {
   return (
     <section className={`${e.edit} ${s.railAnchor}`} id="the-edit">
       <div className={e.editHead}>
-        <div className={s.eyebrow}>The {edit.month} Edit</div>
-        <h2 className={`${s.display} ${e.editTitle}`}>Picked, not paid for.</h2>
+        <h2 className={e.editTitle}>Picked, not paid for</h2>
         <p className={e.editLine}>
-          {edit.picks.length} films chosen by TRF this month. No club, sponsor or partner can buy a place here.
+          The {edit.month} Edit: {edit.picks.length} films chosen by TRF. No club, sponsor or partner can buy a place here.
         </p>
-      </div>
-      <div className={s.row}>
-        {edit.picks.map((film, i) => (
-          <div key={film.slug} className={e.pick}>
-            <span className={e.num}>{String(i + 1).padStart(2, "0")}</span>
-            <FilmCard film={film} meta={(film.clubs ?? []).slice(0, 2).join(" · ") || film.category.charAt(0).toUpperCase() + film.category.slice(1)} />
-          </div>
-        ))}
-      </div>
-      <div className={e.sign}>
-        <span className={e.signName}>{edit.curator}</span>
-        <span className={e.signRole}>{edit.role}, The Reflective Football</span>
+        <p className={e.sign}>
+          <span className={e.signName}>{edit.curator}</span>
+          <span className={e.signRole}>{edit.role}, The Reflective Football</span>
+        </p>
         <Link href="/network/edit" className={s.railLink}>
           How the Edit works
         </Link>
+      </div>
+      <div className={e.picks}>
+        {edit.picks.map((film) => (
+          <FilmCard key={film.slug} film={film} meta={(film.clubs ?? []).slice(0, 2).join(" and ") || film.category.charAt(0).toUpperCase() + film.category.slice(1)} />
+        ))}
       </div>
     </section>
   );
@@ -70,31 +66,6 @@ export function WorldCupRail({ worldCup }) {
         <FilmCard key={film.slug} film={film} />
       ))}
     </Rail>
-  );
-}
-
-export function ClubArchives({ clubs }) {
-  if (!clubs.length) return null;
-  return (
-    <section className={`${s.rail} ${s.railAnchor}`} id="club-archives">
-      <div className={s.railHead}>
-        <div>
-          <h2 className={s.railTitle}>Club archives</h2>
-          <div className={s.railSub}>Every fanbase we&apos;ve filmed, always here.</div>
-        </div>
-        <Link href="/network/clubs" className={s.railLink}>
-          See all
-        </Link>
-      </div>
-      <div className={e.clubs}>
-        {clubs.slice(0, 12).map((club) => (
-          <Link key={club.slug} href={`/network/clubs/${club.slug}`} className={e.club}>
-            {club.name}
-            {club.count >= 10 ? <span>{club.count}</span> : null}
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }
 

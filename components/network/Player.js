@@ -7,6 +7,7 @@ import { Play, Share2, Check, Lock } from "lucide-react";
 import { useNetwork } from "@/components/network/NetworkShell";
 import { KIND_LABEL, formatPoints, sponsorFor } from "@/lib/network/points";
 import { youtubeThumbnailUrl } from "@/lib/films/youtube";
+import { artFor } from "@/lib/network/art";
 import { posterFor } from "@/lib/network/posters";
 import p from "@/components/network/player.module.css";
 import s from "@/components/network/network.module.css";
@@ -102,6 +103,7 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
   const { signedIn, supabase, me, notify, applyResult, guest, guestPoints, addGuestAnswer, openKeep, claimTick } = useNetwork();
   const sponsor = sponsorFor(film.slug);
   const poster = posterFor(film.youtubeId);
+  const art = artFor(film.youtubeId);
   const hostRef = useRef(null);
   const playerRef = useRef(null);
   const lastT = useRef(null);
@@ -412,7 +414,7 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
           {!started ? (
             <div className={p.cover}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={youtubeThumbnailUrl(film.youtubeId, "hqdefault")} alt="" className={p.coverImg} />
+              <img src={art?.src ?? youtubeThumbnailUrl(film.youtubeId, "hq720")} alt="" className={p.coverImg} />
               {showPreroll ? (
                 <div className={p.preroll} role="status">
                   <div className={p.prerollTag}>Presented by</div>
@@ -511,10 +513,10 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
             <img className={p.poster} src={poster.src} srcSet={poster.srcSet} sizes="(min-width: 1000px) 200px, 118px" width="1360" height="2048" alt="" />
           ) : null}
           <div className={p.titleText}>
-            <div className={s.eyebrow}>A TRF Network film</div>
+           
             <h1 className={p.title}>{film.title}</h1>
             {poster?.line ? <p className={p.tagline}>{poster.line}</p> : null}
-            {film.clubs.length ? <div className={p.clubsLine}>{film.clubs.slice(0, 3).join(" · ")}</div> : null}
+            {film.clubs.length ? <div className={p.clubsLine}>{film.clubs.slice(0, 3).join(", ")}</div> : null}
           </div>
           <button type="button" className={`${s.btn} ${s.btnGhost}`} style={{ whiteSpace: "nowrap", flex: "0 0 auto" }} onClick={shareMoment}>
             <Share2 aria-hidden /> Share this moment

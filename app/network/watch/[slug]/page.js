@@ -5,6 +5,8 @@ import Player from "@/components/network/Player";
 import { FilmCard, Rail } from "@/components/network/Cards";
 import { getLibraryFilm, libraryNextFilms } from "@/lib/network/library";
 import { publicQuestions } from "@/lib/network/questions";
+import { artFor } from "@/lib/network/art";
+import m from "@/components/network/cinema.module.css";
 import s from "@/components/network/network.module.css";
 
 export async function generateMetadata({ params }) {
@@ -23,7 +25,8 @@ export default async function WatchPage({ params, searchParams }) {
   const next = await libraryNextFilms(film, 10);
 
   return (
-    <div className={s.wrapWide}>
+    <div className={m.room} style={{ "--light": artFor(film.youtubeId)?.light ?? "transparent" }}>
+      <div className={s.wrapWide}>
       <div className={s.wrapInner}>
         <Link href="/network" className={s.backHome}>
           <ArrowLeft aria-hidden /> Home
@@ -37,11 +40,12 @@ export default async function WatchPage({ params, searchParams }) {
         nextFilms={next.slice(0, 1)}
       />
       <div className={s.wrapInner}>
-        <Rail title="Watch next" sub="No dead ends. The next one is ready.">
+        <Rail title="Watch next">
           {next.map((f) => (
             <FilmCard key={f.slug} film={f} />
           ))}
         </Rail>
+      </div>
       </div>
     </div>
   );

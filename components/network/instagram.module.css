@@ -5,7 +5,7 @@
 .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease, filter 0.35s; }
 @media (hover: hover) { .tile:hover img { transform: scale(1.05); filter: brightness(1.08); } }
 .tile:active img { transform: scale(0.97); }
-.blank { position: absolute; inset: 0; background: linear-gradient(160deg, #1a2438, #0a111f); }
+.blank { position: absolute; inset: 0; background: linear-gradient(160deg, #1a2438, #05070c); }
 .kind { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; color: #f2ede4; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7)); }
 
 /* Viewer */
@@ -21,7 +21,7 @@
 .track::-webkit-scrollbar { display: none; }
 .slide { flex: 0 0 100%; height: 100%; scroll-snap-align: center; display: grid; place-items: center; }
 .media { width: 100%; height: 100%; object-fit: contain; background: #000; }
-.arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(242, 237, 228, 0.9); color: #0a111f; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+.arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(242, 237, 228, 0.9); color: #05070c; display: grid; place-items: center; cursor: pointer; z-index: 2; }
 .arrow svg { width: 20px; height: 20px; }
 .arrowL { left: 8px; }
 .arrowR { right: 8px; }

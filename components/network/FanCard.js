@@ -6,6 +6,7 @@ import { Copy, Send } from "lucide-react";
 import { useNetwork } from "@/components/network/NetworkShell";
 import { REASON_LABEL, TIERS, formatPoints, nextTier, tierFor } from "@/lib/network/points";
 import f from "@/components/network/fancard.module.css";
+import { PageOpening } from "@/components/network/Cinema";
 import s from "@/components/network/network.module.css";
 
 export default function FanCard({ name, club, memberNumber }) {
@@ -17,19 +18,18 @@ export default function FanCard({ name, club, memberNumber }) {
 
   if (!signedIn) {
     return (
-      <div className={s.wrap}>
-        <div className={s.pageHead}>
-          <div className={s.eyebrow}>Your Fan Card</div>
-          <h1 className={`${s.display} ${s.pageTitle}`}>Every answer counts</h1>
-          <p className={s.pageLine}>Join free and your Fan Card keeps your points, your tier and everything you have earned.</p>
+      <>
+        <PageOpening art="cDi2IoPg6IQ" title="Every answer counts" line="Join free and your Fan Card keeps your points, your tier and everything you have earned.">
           <div className={s.heroBtns}>
             <Link href={joinHref} className={`${s.btn} ${s.btnRed}`}>
               Join free
             </Link>
           </div>
+        </PageOpening>
+        <div className={s.wrap}>
+          <Ladder lifetime={0} />
         </div>
-        <Ladder lifetime={0} />
-      </div>
+      </>
     );
   }
 

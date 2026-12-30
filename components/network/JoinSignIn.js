@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Mail, ArrowRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
-import { youtubeThumbnailUrl } from "@/lib/films/youtube";
 import j from "@/components/network/join.module.css";
 import s from "@/components/network/network.module.css";
 
@@ -125,7 +124,7 @@ export default function JoinSignIn({ posters = [], googleEnabled, initialError =
       <div className={j.mosaic} aria-hidden>
         {posters.map((id, i) => (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img key={`${id}-${i}`} src={youtubeThumbnailUrl(id, "mqdefault")} alt="" style={{ animationDelay: `${(i % 6) * -3}s` }} />
+          <img key={`${id}-${i}`} src={`/posters/${id}-480.webp`} alt="" style={{ animationDelay: `${(i % 6) * -3}s` }} />
         ))}
       </div>
       <div className={j.signinShade} aria-hidden />

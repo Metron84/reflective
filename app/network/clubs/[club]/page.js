@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { FilmCard, GalleryCard, ReelCard, Rail } from "@/components/network/Cards";
 import { getLibrary } from "@/lib/network/library";
 import c from "@/components/network/clubs.module.css";
+import { PageOpening } from "@/components/network/Cinema";
+import { posterFor } from "@/lib/network/posters";
+import { clubsWithFaces, faceOf } from "@/lib/network/faces";
 import s from "@/components/network/network.module.css";
 
 export async function generateMetadata({ params }) {
@@ -16,7 +19,10 @@ export default async function ClubPage({ params }) {
   const lib = await getLibrary();
   const club = lib.clubs.find((x) => x.slug === slug);
   if (!club) notFound();
-  const films = lib.longForm.filter((f) => f.clubs.includes(club.name));
+  // Films with a poster lead.
+  const films = lib.longForm
+    .filter((f) => f.clubs.includes(club.name))
+    .sort((a, b) => Number(Boolean(posterFor(b.youtubeId))) - Number(Boolean(posterFor(a.youtubeId))));
   const clips = lib.reels.filter((f) => f.clubs.includes(club.name));
   const photos = lib.gallery.filter((p) => p.clubs.includes(club.name));
   const counts = [
@@ -25,14 +31,9 @@ export default async function ClubPage({ params }) {
     photos.length ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"}` : null,
   ].filter(Boolean);
   return (
-    <div className={s.wrap}>
-      <div className={s.pageHead}>
-        <Link href="/network/clubs" className={s.railLink}>
-          All clubs
-        </Link>
-        <h1 className={`${s.display} ${s.pageTitle}`}>{club.name}</h1>
-        <p className={s.pageLine}>{counts.join(", ")} of {club.name} fans on the network.</p>
-      </div>
+    <>
+      <PageOpening art={clubsWithFaces(lib).find((x) => x.slug === slug)?.art ?? faceOf(films)} title={club.name} line={`${counts.join(", ")} of ${club.name} fans on the network.`} back={{ href: "/network/clubs", label: "All fanbases" }} />
+      <div className={s.wrap}>
       {films.length ? (
         <div className={c.films}>
           {films.map((film) => (
@@ -59,6 +60,7 @@ export default async function ClubPage({ params }) {
           Back to your home
         </Link>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

@@ -7,6 +7,7 @@ import { useNetwork } from "@/components/network/NetworkShell";
 import { MEMBERSHIP, formatPoints } from "@/lib/network/points";
 import { ART } from "@/components/network/StoreArt";
 import st from "@/components/network/store.module.css";
+import { PageOpening } from "@/components/network/Cinema";
 import s from "@/components/network/network.module.css";
 
 function Art({ kind }) {
@@ -62,27 +63,21 @@ export default function Store({ items }) {
   }
 
   return (
-    <div className={s.wrap}>
-      <div className={s.pageHead}>
-        <div className={s.eyebrow}>The points shop</div>
-        <h1 className={`${s.display} ${s.pageTitle}`}>Spend what you earned</h1>
-      </div>
+    <>
+      <PageOpening art="H6rhtaK4FJE" title="Spend what you earned" line="Every answer and every minute you watch pays points. This is what they buy." />
+      <div className={s.wrap}>
 
-      <div className={`${s.glass} ${st.balance}`}>
-        <div>
-          <span className={st.balLabel}>{signedIn ? "Your points" : "Start earning"}</span>
-          {signedIn ? (
+      {signedIn ? (
+        <div className={`${s.glass} ${st.balance}`}>
+          <div>
+            <span className={st.balLabel}>Your points</span>
             <b className={st.balValue}>{formatPoints(balance)}</b>
-          ) : (
-            <p className={st.balPitch}>Every answer and every minute you watch pays points.</p>
-          )}
-        </div>
-        {signedIn ? (
+          </div>
           <Link href="/network" className={`${s.btn} ${s.btnGhost} ${st.balBtn}`}>
             Earn more
           </Link>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {featured ? (
         <section className={st.feature}>
@@ -262,6 +257,7 @@ export default function Store({ items }) {
           </div>
         </div>
       ) : null}
-    </div>
+      </div>
+    </>
   );
 }
