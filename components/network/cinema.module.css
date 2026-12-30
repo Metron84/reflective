@@ -38,7 +38,7 @@
   .shade { background: linear-gradient(180deg, rgba(5, 7, 12, 0.72) 0, transparent 150px), linear-gradient(0deg, #05070c 3%, rgba(5, 7, 12, 0.55) 20%, transparent 46%); }
   .words { text-align: left; align-items: flex-start; }
   .line { font-size: 21px; }
-  .title { font-size: clamp(52px, 6.1vw, 96px); letter-spacing: 0.04em; line-height: 1.02; margin: 16px 0 20px; max-width: 62vw; }
+  .title { font-size: clamp(52px, 6.1vw, 96px); letter-spacing: 0.04em; line-height: 1.02; margin: 16px 0 20px; max-width: min(62vw, 910px); }
   .sub { font-size: 15px; }
   .watch { margin-top: 30px; }
   .reel { justify-content: flex-start; gap: 12px; margin-top: 46px; padding-bottom: 38px; }
