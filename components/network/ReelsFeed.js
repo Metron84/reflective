@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Play, ArrowRight } from "lucide-react";
-import { youtubeVerticalThumbnailUrl, youtubeThumbnailUrl } from "@/lib/films/youtube";
+import { reelPicture } from "@/lib/network/reel-frames";
+import Thumb from "@/components/network/Thumb";
 import r from "@/components/network/reels.module.css";
 import { cleanTitle } from "@/lib/network/title";
 import s from "@/components/network/network.module.css";
@@ -46,15 +47,7 @@ export default function ReelsFeed({ reels }) {
               />
             ) : (
               <button type="button" className={r.poster} onClick={() => setPlaying(reel.slug)} aria-label={`Play ${reel.title}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={reel.poster ?? youtubeVerticalThumbnailUrl(reel.youtubeId)}
-                  alt=""
-                  loading="lazy"
-                  onError={(e) => {
-                    if (reel.youtubeId) e.currentTarget.src = youtubeThumbnailUrl(reel.youtubeId, "hqdefault");
-                  }}
-                />
+                <Thumb {...reelPicture(reel)} />
                 <span className={r.play}>
                   <Play aria-hidden />
                 </span>

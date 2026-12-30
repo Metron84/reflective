@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { youtubeThumbnailUrl, youtubeVerticalThumbnailUrl } from "@/lib/films/youtube";
+import { youtubeThumbnailUrl } from "@/lib/films/youtube";
+import { reelPicture } from "@/lib/network/reel-frames";
 import Thumb from "@/components/network/Thumb";
 import { cleanTitle } from "@/lib/network/title";
 import { artFor } from "@/lib/network/art";
@@ -48,13 +49,7 @@ export function ReelCard({ reel }) {
   return (
     <Link href={`/network/reels?start=${reel.slug}`} className={s.reelCard}>
       <div className={s.reelThumb}>
-        <Thumb
-          sources={
-            reel.youtubeId
-              ? [youtubeVerticalThumbnailUrl(reel.youtubeId), youtubeThumbnailUrl(reel.youtubeId, "hqdefault")]
-              : [reel.poster]
-          }
-        />
+        <Thumb {...reelPicture(reel)} />
         <span className={s.reelTitle}>{cleanTitle(reel.title)}</span>
       </div>
     </Link>
