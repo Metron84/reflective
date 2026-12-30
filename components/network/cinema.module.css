@@ -15,7 +15,7 @@
 @keyframes rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
 .line { font-weight: 600; font-size: 16px; line-height: 1.4; color: #f2ede4; }
 .title { font-family: var(--font-ui); font-weight: 600; text-transform: uppercase; letter-spacing: 0.055em; font-size: clamp(30px, 8.6vw, 44px); line-height: 1.08; margin: 10px 0 12px; }
-.title span { display: block; }
+.title span { display: block; text-wrap: balance; }
 .sub { font-size: 12.5px; letter-spacing: 0.05em; font-weight: 500; color: rgba(242, 237, 228, 0.72); }
 .sub span { margin-left: 12px; padding-left: 12px; border-left: 1px solid rgba(242, 237, 228, 0.3); font-variant-numeric: tabular-nums; }
 .watch { margin-top: 20px; min-width: 210px; }
