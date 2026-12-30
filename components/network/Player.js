@@ -513,7 +513,7 @@ export default function Player({ film, questions, startAt = 0, nextFilms = [] })
           <div className={p.titleText}>
             <div className={s.eyebrow}>A TRF Network film</div>
             <h1 className={p.title}>{film.title}</h1>
-            {poster ? <p className={p.tagline}>{poster.line}</p> : null}
+            {poster?.line ? <p className={p.tagline}>{poster.line}</p> : null}
             {film.clubs.length ? <div className={p.clubsLine}>{film.clubs.slice(0, 3).join(" · ")}</div> : null}
           </div>
           <button type="button" className={`${s.btn} ${s.btnGhost}`} style={{ whiteSpace: "nowrap", flex: "0 0 auto" }} onClick={shareMoment}>
