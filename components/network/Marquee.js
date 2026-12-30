@@ -6,17 +6,20 @@ import { Pause, Play } from "lucide-react";
 import m from "@/components/network/cinema.module.css";
 import s from "@/components/network/network.module.css";
 
-const HOLD = 8000;
+const HOLD = 6500;
 
 /**
  * The opening screen: one film at a time, full bleed, lettered like its poster.
  * The room takes on the light of the film that is showing.
- * It moves on by itself, stops when asked, and stays still for reduced motion.
+ * It moves on by itself and stays still for reduced motion. Only the pause button, or
+ * a keyboard on the row, stops it: a resting mouse or a tapped poster never does. Out of
+ * sight it waits, and picks up again when the page is back.
  */
 export default function Marquee({ films }) {
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
+  const [away, setAway] = useState(false);
   const [near, setNear] = useState([0, 1]); // which pictures have been asked for
   const touch = useRef(null);
 
@@ -36,12 +39,17 @@ export default function Marquee({ films }) {
   }, []);
 
   useEffect(() => {
-    if (!playing || held || films.length < 2) return;
-    const id = setTimeout(() => {
-      if (!document.hidden) show(at + 1);
-    }, HOLD);
+    const look = () => setAway(document.hidden);
+    document.addEventListener("visibilitychange", look);
+    return () => document.removeEventListener("visibilitychange", look);
+  }, []);
+
+  const running = playing && !held && !away && films.length > 1;
+  useEffect(() => {
+    if (!running) return;
+    const id = setTimeout(() => show(at + 1), HOLD);
     return () => clearTimeout(id);
-  }, [playing, held, at, films.length, show]);
+  }, [running, at, show]);
 
   const film = films[at];
   return (
@@ -85,12 +93,12 @@ export default function Marquee({ films }) {
         </Link>
       </div>
 
-      <div className={`${s.wrap} ${m.reel}`} onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+      <div className={`${s.wrap} ${m.reel}`} onFocus={(e) => setHeld(e.target.matches(":focus-visible"))} onBlur={() => setHeld(false)}>
         {films.map((f, i) => (
           <button key={f.id} type="button" className={`${m.tick} ${i === at ? m.tickOn : ""}`} onClick={() => show(i)} aria-label={`Show ${f.name}`} aria-current={i === at}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={f.thumb} alt="" width="480" height="720" loading="lazy" />
-            <i key={`${at}-${playing}-${held}`} style={{ animationDuration: `${HOLD}ms`, animationPlayState: playing && !held ? "running" : "paused" }} />
+            <i key={`${at}-${running}`} style={{ animationDuration: `${HOLD}ms`, animationPlayState: running ? "running" : "paused" }} />
           </button>
         ))}
         <button type="button" className={m.pause} onClick={() => setPlaying((v) => !v)} aria-label={playing ? "Pause" : "Play"}>
