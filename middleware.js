@@ -6,8 +6,10 @@ import {
   authCookieNamesIn,
   duplicateAuthCookieNames,
 } from "@/lib/auth/stale-cookies";
+import { ULTIMA_ENABLED } from "@/lib/config";
 import { subdomainAction } from "@/lib/subdomains";
 import { withAuthCookieDomain } from "@/lib/ultima/host";
+import { ultimaPausedAction } from "@/lib/ultima/paused";
 
 const PUBLIC_PATHS = [
   "/signin",
@@ -78,7 +80,24 @@ function appHostResponse(request, host) {
   return rewriteWithPath(request, url);
 }
 
+/** Runs before any auth or database work, so a paused Ultima costs next to nothing. */
+function ultimaPausedResponse(request) {
+  if (ULTIMA_ENABLED) return null;
+  const action = ultimaPausedAction(request.headers.get("host"), request.nextUrl.pathname);
+  if (!action) return null;
+  if (action.type === "gone") {
+    return NextResponse.json({ error: "Ultima is paused" }, { status: 410 });
+  }
+  if (action.type === "redirect") return NextResponse.redirect(action.to, 307);
+  const url = request.nextUrl.clone();
+  url.pathname = action.to;
+  return rewriteWithPath(request, url);
+}
+
 export async function middleware(request) {
+  const paused = ultimaPausedResponse(request);
+  if (paused) return paused;
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const host = request.headers.get("host") ?? "";

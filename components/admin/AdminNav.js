@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ULTIMA_ENABLED } from "@/lib/config";
 import styles from "./AdminNav.module.css";
 
 export default function AdminNav({ active, newCount = 0 }) {
@@ -21,12 +22,14 @@ export default function AdminNav({ active, newCount = 0 }) {
           </span>
         ) : null}
       </Link>
-      <Link
-        href="/ultima/admin"
-        className={active === "ultima" ? styles.active : styles.link}
-      >
-        Ultima
-      </Link>
+      {ULTIMA_ENABLED ? (
+        <Link
+          href="/ultima/admin"
+          className={active === "ultima" ? styles.active : styles.link}
+        >
+          Ultima
+        </Link>
+      ) : null}
       <Link
         href="/admin/kotb"
         className={active === "kotb" ? styles.active : styles.link}

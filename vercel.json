@@ -3,30 +3,6 @@
     {
       "path": "/api/cron/refresh-channel-stats",
       "schedule": "0 4 * * *"
-    },
-    {
-      "path": "/api/cron/ultima/trade-expiry",
-      "schedule": "0 5 * * *"
-    },
-    {
-      "path": "/api/cron/ultima/reminders",
-      "schedule": "0 6 * * *"
-    },
-    {
-      "path": "/api/cron/ultima/lineup-lock",
-      "schedule": "0 7 * * *"
-    },
-    {
-      "path": "/api/cron/ultima/fixture-sync?scope=season&apply=1",
-      "schedule": "0 1 * * *"
-    },
-    {
-      "path": "/api/cron/ultima/open-at-refresh",
-      "schedule": "0 2 * * *"
-    },
-    {
-      "path": "/api/cron/ultima/player-pool",
-      "schedule": "0 8 * * *"
     }
   ]
 }

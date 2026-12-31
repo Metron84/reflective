@@ -46,7 +46,7 @@ const forwarded = (res) =>
 // warm the JWKS cache
 {
   const warm = await sessionCookie({ stale: false });
-  await middleware(req("/ultima/trades", header(warm), DOC));
+  await middleware(req("/account", header(warm), DOC));
   renderCookies = [warm];
   await getSessionResult();
 }
@@ -69,7 +69,7 @@ test("duplicate auth cookies: the host-only copy is expired, the shared one is k
   const stale = await sessionCookie({ stale: true, refreshToken: "old-host-only" });
   const good = await sessionCookie({ stale: false });
   resetCalls();
-  const res = await middleware(req("/ultima/trades", header(stale, good), DOC));
+  const res = await middleware(req("/account", header(stale, good), DOC));
   const set = res.headers.getSetCookie();
   assert.equal(hostOnlyExpiry(set).length, 1, "host-only copy expired");
   assert.equal(sharedExpiry(set).length, 0, "shared-domain copy left alone");
@@ -80,7 +80,7 @@ test("stale host-only refresh token (400): both copies expire, the render is sig
   const deadCopy = await sessionCookie({ stale: true, refreshToken: "dead" });
   const other = await sessionCookie({ stale: true, refreshToken: "dead" });
   resetCalls();
-  const res = await middleware(req("/ultima/trades", header(other, deadCopy), DOC));
+  const res = await middleware(req("/account", header(other, deadCopy), DOC));
   const set = res.headers.getSetCookie();
   assert.equal(authNetworkCalls().length, 1, "one refresh attempt");
   assert.ok(hostOnlyExpiry(set).length >= 1, "host-only copy expired");

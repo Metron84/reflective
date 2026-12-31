@@ -1,3 +1,4 @@
+import { ULTIMA_ENABLED } from "@/lib/config";
 import { headers } from "next/headers";
 import Link from "next/link";
 import Breadcrumb from "@/components/Breadcrumb";
@@ -76,7 +77,9 @@ export default async function PlayPage({ searchParams }) {
       <div className={styles.actions}>
         <FansButton />
         <Link href={`${base}/guesser`} className={styles.secondary}>Play The Guesser</Link>
-        <Link href={`${base}/ultima`} className={styles.secondary}>Play Ultima</Link>
+        {ULTIMA_ENABLED ? (
+          <Link href={`${base}/ultima`} className={styles.secondary}>Play Ultima</Link>
+        ) : null}
       </div>
     </div>
   );

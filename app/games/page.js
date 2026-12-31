@@ -7,7 +7,7 @@ import styles from "./page.module.css";
 export const metadata = {
   title: "Games",
   description:
-    "Ultima, Find Your FC, Codemaster, and The Guesser. Play from The Reflective Football.",
+    "The Crest, Watch With, Codemaster, and The Guesser. Play from The Reflective Football.",
   alternates: { canonical: "/games" },
 };
 

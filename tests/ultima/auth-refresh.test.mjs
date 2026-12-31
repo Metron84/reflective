@@ -43,7 +43,7 @@ function forwardedCookies(response) {
 // Warm the JWKS cache once so the counts below are refresh and user calls only.
 {
   const warm = await sessionCookie({ stale: false });
-  await middleware(req("/ultima/trades", DOC, warm));
+  await middleware(req("/account", DOC, warm));
   renderCookies = [warm];
   await getSessionResult();
 }
@@ -51,10 +51,10 @@ function forwardedCookies(response) {
 test("valid token: 0 Auth calls for a document load, a prefetch, an RSC click and an API call", async () => {
   const cookie = await sessionCookie({ stale: false });
   for (const [path, headers] of [
-    ["/ultima/trades", DOC],
-    ["/ultima/trades", PREFETCH],
-    ["/ultima/trades", { rsc: "1" }],
-    ["/api/ultima/draft/state", { accept: "application/json" }],
+    ["/account", DOC],
+    ["/account", PREFETCH],
+    ["/account", { rsc: "1" }],
+    ["/api/account/state", { accept: "application/json" }],
   ]) {
     resetCalls();
     await middleware(req(path, headers, cookie));
@@ -68,10 +68,10 @@ test("valid token: 0 Auth calls for a document load, a prefetch, an RSC click an
   assert.deepEqual(authNetworkCalls(), []);
 });
 
-test("stale token, document load of /ultima/trades: exactly 1 Auth call, and the render sees the user", async () => {
+test("stale token, document load of /account: exactly 1 Auth call, and the render sees the user", async () => {
   const cookie = await sessionCookie({ stale: true });
   resetCalls();
-  const res = await middleware(req("/ultima/trades", DOC, cookie));
+  const res = await middleware(req("/account", DOC, cookie));
   assert.deepEqual(authNetworkCalls(), ["POST /auth/v1/token"]);
 
   renderCookies = forwardedCookies(res);
@@ -85,7 +85,7 @@ test("stale token, document load of /ultima/trades: exactly 1 Auth call, and the
 test("stale token, client navigation (RSC, not prefetch): refreshes once and lands signed in", async () => {
   const cookie = await sessionCookie({ stale: true });
   resetCalls();
-  const res = await middleware(req("/ultima/trades", { rsc: "1" }, cookie));
+  const res = await middleware(req("/account", { rsc: "1" }, cookie));
   assert.equal(authNetworkCalls().length, 1);
   renderCookies = forwardedCookies(res);
   assert.equal((await getSessionResult()).user?.id, "u1");
@@ -95,8 +95,8 @@ test("stale token, client navigation (RSC, not prefetch): refreshes once and lan
 test("stale token: 0 Auth calls for prefetch, /sw.js, manifests, _next/data and static files", async () => {
   const cookie = await sessionCookie({ stale: true });
   for (const [path, headers] of [
-    ["/ultima/trades", PREFETCH],
-    ["/ultima/trades", { purpose: "prefetch" }],
+    ["/account", PREFETCH],
+    ["/account", { purpose: "prefetch" }],
     ["/sw.js", {}],
     ["/manifest.webmanifest", {}],
     ["/ultima/manifest.webmanifest", {}],
@@ -133,7 +133,7 @@ test("a 429 on refresh: one attempt, cookies untouched, render unavailable, neve
   try {
     const cookie = await sessionCookie({ stale: true });
     resetCalls();
-    const res = await middleware(req("/ultima/trades", DOC, cookie));
+    const res = await middleware(req("/account", DOC, cookie));
     assert.equal(authNetworkCalls().length, 1, "no retry");
     assert.deepEqual(res.headers.getSetCookie(), [], "the browser keeps its session");
     renderCookies = forwardedCookies(res);
@@ -152,7 +152,7 @@ test("a rejected refresh token (400) is a real sign-out", async () => {
   try {
     const cookie = await sessionCookie({ stale: true });
     resetCalls();
-    const res = await middleware(req("/ultima/trades", DOC, cookie));
+    const res = await middleware(req("/account", DOC, cookie));
     assert.equal(authNetworkCalls().length, 1);
     renderCookies = forwardedCookies(res);
     const { user, error } = await getSessionResult();
