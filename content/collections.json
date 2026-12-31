@@ -1,6 +1,13 @@
 {
   "collections": [
     {
+      "playlistId": "PLKxphKgHYhNc",
+      "title": "Danny Guthrie: On Your Own Now | The Film and Shorts (2026)",
+      "titleOverride": null,
+      "sort": 1,
+      "visible": false
+    },
+    {
       "playlistId": "PLDFZolP_Rxwg",
       "title": "World Cup 2026 — The Fans of Dubai",
       "titleOverride": "The Fans of Dubai: World Cup 2026",
@@ -8,11 +15,25 @@
       "visible": true
     },
     {
+      "playlistId": "PLGRW_FkfJx6w",
+      "title": "Arsenal v Man United: The Fans in Dubai",
+      "titleOverride": null,
+      "sort": 2,
+      "visible": false
+    },
+    {
       "playlistId": "PLdSH0JcJjbEw",
-      "title": "The Reflectives | World Cup 2026 Awards",
+      "title": "The Reflections | World Cup 2026 Awards",
       "titleOverride": "The Reflectives 2026",
       "sort": 2,
       "visible": true
+    },
+    {
+      "playlistId": "PLfglJj3qVwss",
+      "title": "Bader Al-Akkad: Cancer, Number 15 and Phoenix United | The Reflective Football",
+      "titleOverride": null,
+      "sort": 3,
+      "visible": false
     },
     {
       "playlistId": "PLl2YfuOasKzYAmJ5_RdrW6-LC4yihwg6r",
@@ -22,6 +43,13 @@
       "visible": true
     },
     {
+      "playlistId": "PLQZwgj580GwQ",
+      "title": "We Are Football | Episode 3 | Villa, Chelsea & West Ham Fans in Dubai",
+      "titleOverride": null,
+      "sort": 4,
+      "visible": false
+    },
+    {
       "playlistId": "PLl2YfuOasKzaakinbaU70avxXkcNA2CPz",
       "title": "Garden on 8 | A Film Series by The Reflective",
       "titleOverride": "Garden on 8: A Film Series",
@@ -29,11 +57,25 @@
       "visible": true
     },
     {
+      "playlistId": "PLeDfFlRhuEHI",
+      "title": "We Are Football | Episode 2 | West Ham and Chelsea",
+      "titleOverride": null,
+      "sort": 5,
+      "visible": false
+    },
+    {
       "playlistId": "PLl2YfuOasKzY6RNmtrtDBSoXfe1XxusAx",
       "title": "Gooners in Dubai | Champions League Final 2026 | The Reflective",
       "titleOverride": "Gooners in Dubai",
       "sort": 5,
       "visible": true
+    },
+    {
+      "playlistId": "PLTXy4D1L-GsI",
+      "title": "We Are Football | Episode 1: One Weekend, Three Clubs, One City",
+      "titleOverride": null,
+      "sort": 6,
+      "visible": false
     },
     {
       "playlistId": "PLl2YfuOasKzY81jxr8MLkjJuAGZIqHfB8",
